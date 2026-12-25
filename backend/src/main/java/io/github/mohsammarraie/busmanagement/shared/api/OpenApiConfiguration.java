@@ -26,7 +26,7 @@ public class OpenApiConfiguration {
     @Bean
     OpenAPI applicationApi() {
         return new OpenAPI().info(new Info().title("Bus Management System API").version("v1")
-                .description("Sign in through the normal application first. Bus management and these documentation pages "
+                .description("Sign in through the normal application first. Bus, route and stop management and these documentation pages "
                         + "require ADMIN. The browser sends its HttpOnly session cookie automatically; no Bearer token "
                         + "or Swagger Authorize entry is needed. GET /api/auth/csrf refreshes the readable XSRF-TOKEN "
                         + "cookie; Swagger UI copies it into X-XSRF-TOKEN for writes. The JSON token is masked for forms."))
@@ -41,7 +41,7 @@ public class OpenApiConfiguration {
     }
 
     @Bean
-    OpenApiCustomizer busesApiContract() {
+    OpenApiCustomizer managementApiContract() {
         return api -> {
             // Jakarta Pattern uses Java-only flags. Document that rule in prose rather than emit invalid JSON Schema regex.
             for (String name : List.of("CreateBusRequest", "UpdateBusRequest")) {
@@ -52,6 +52,13 @@ public class OpenApiConfiguration {
                     registration.setPattern(null);
                     registration.setMinLength(1);
                 }
+            }
+            Schema<?> localized = api.getComponents().getSchemas().get("LocalizedText");
+            if (localized != null && localized.getProperties() != null) {
+                localized.getProperties().values().forEach(text -> {
+                    text.setPattern(null);
+                    text.setMinLength(1);
+                });
             }
             // Add this schema alongside its references, after springdoc's unused-model pruning.
             api.getComponents().addSchemas("ApiProblem", new ObjectSchema()
@@ -64,23 +71,32 @@ public class OpenApiConfiguration {
                     .addProperty("fields", new MapSchema().description("Field names mapped to validation codes")
                             .additionalProperties(new ArraySchema().items(new StringSchema()))));
             api.getPaths().forEach((path, item) -> {
-                if (!path.equals("/api/v1/buses") && !path.equals("/api/v1/buses/{id}")) return;
+                String resource = switch (path) {
+                    case "/api/v1/buses", "/api/v1/buses/{id}" -> "BUS";
+                    case "/api/v1/routes", "/api/v1/routes/{id}" -> "ROUTE";
+                    case "/api/v1/stops", "/api/v1/stops/{id}" -> "STOP";
+                    default -> null;
+                };
+                if (resource == null) return;
                 item.readOperationsMap().forEach((method, operation) -> {
                     operation.getResponses()
-                            .addApiResponse("400", problem("INVALID_REQUEST or VALIDATION_FAILED (see fields)"))
+                            .addApiResponse("400", problem("INVALID_REQUEST or VALIDATION_FAILED (see fields)"
+                                    + (resource.equals("ROUTE") ? "; ROUTE_STOPS_INVALID for duplicate/missing stops" : "")))
                             .addApiResponse("401", problem("AUTHENTICATION_REQUIRED"))
-                            .addApiResponse("403", problem("ACCESS_DENIED; ADMIN and valid CSRF are required for bus writes"));
+                            .addApiResponse("403", problem("ACCESS_DENIED; ADMIN and valid CSRF are required for writes"));
                     SecurityRequirement security = new SecurityRequirement().addList("sessionCookie");
-                    if (path.contains("{id}")) operation.getResponses().addApiResponse("404", problem("BUS_NOT_FOUND"));
+                    if (path.contains("{id}")) operation.getResponses().addApiResponse("404", problem(resource + "_NOT_FOUND"));
                     if (method != PathItem.HttpMethod.GET) {
                         security.addList("csrfHeader");
+                        String unique = resource.equals("BUS") ? "BUS_REGISTRATION_CONFLICT"
+                                : resource.equals("ROUTE") ? "ROUTE_CODE_CONFLICT" : null;
                         String conflicts = switch (method) {
-                            case POST -> "BUS_REGISTRATION_CONFLICT";
-                            case PUT -> "BUS_REGISTRATION_CONFLICT or BUS_VERSION_CONFLICT";
-                            case DELETE -> "BUS_VERSION_CONFLICT or BUS_IN_USE";
-                            default -> "Conflict";
+                            case POST -> unique;
+                            case PUT -> (unique == null ? "" : unique + " or ") + resource + "_VERSION_CONFLICT";
+                            case DELETE -> resource + "_VERSION_CONFLICT or " + resource + "_IN_USE";
+                            default -> null;
                         };
-                        operation.getResponses().addApiResponse("409", problem(conflicts));
+                        if (conflicts != null) operation.getResponses().addApiResponse("409", problem(conflicts));
                     }
                     operation.setSecurity(List.of(security));
                 });

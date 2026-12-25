@@ -34,6 +34,8 @@ Appearance supports Light/Dark/System in Preferences. ThemeService persists only
 
 ## Engineering
 
+- Routing backend: read docs/routes-and-stops-api.md. V2 owns stops/routes/ordered route_stops; a route's version also protects ordering. English names are required, de/ar optional with English fallback. ADMIN controls both endpoints and services. Keep Angular routing management as a separate next slice; future schedules must preserve historical stop/timetable data rather than rewrite it through master-data edits.
+
 - Write concise documentation for developers familiar with the stack: setup, contracts, architecture, important behavior and limitations. Keep personal code reading orders, technology tutorials and detailed learning explanations in chat. Avoid repeating implementation walkthroughs or verification history across documents.
 
 - Use neutral Bus Management System branding throughout UI, source comments and public documentation. Keep the original graduation-project credit and repository link in the README history section; avoid repeating historical branding in product screens or other documentation.

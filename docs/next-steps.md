@@ -10,22 +10,21 @@
 - URL-persisted bus queries and selected editor, including reloads, copied links and Back/Forward; editors restore saved values only.
 - Shared SCSS breakpoints aligned with Angular layout queries and a rem-based typography scale.
 - Opt-in synthetic buses; Docker images/Compose; independent backend, frontend and container CI.
+- Temporary AWS demo verified and cleaned up; reusable configuration and an [operator-run deployment guide](aws-deployment.md).
 
 ## Current branch
 
-`docs/aws-manual-deployment` records the verified cloud demo, reusable EC2 configuration and [operator-run deployment guide](aws-deployment.md). The first ARM64 publication and live HTTPS/OIDC/role/CSRF/buses CRUD checks passed; the user also verified browser access and manual bus creation. Keycloak has a longer first-boot health grace period. Operator-performed instance/root-disk/DNS cleanup is verified, with no snapshot for the disk. The three ECR repositories/images were also deleted; restore the repositories before a future publication. Normally retain empty repositories and delete unwanted images only.
+`feat/routes-stops-backend` adds [ADMIN route/stop APIs](routes-and-stops-api.md), localized names, atomic ordered stop references, Flyway V2 and PostgreSQL integration tests. Backend only; Angular management follows separately. Changes remain subject to developer review and hosted checks after publication.
 
-## Next: continue feature development
+## Next: Angular routes and stops
 
-Continue with routes and stops below; defer another deployment until the MVP is ready. For that deployment, restore the ECR repositories, publish the new release and follow the guide one stage at a time, with the developer running commands. Before retaining the MVP online, add bounded monitoring and rehearse backup/restore. Automated EC2 CD remains a later step; manual publication is already implemented. See [capacity and cost assumptions](deployment-learning-plan.md).
+After reviewing and merging the backend, add ADMIN stop/route screens and an ordered-stop editor. Reuse bus screen patterns: URL-persisted queries, explicit search, version conflicts, localized notifications, mobile Material tables and accessibility checks. Support en/de/ar, RTL and English fallback for untranslated domain names. Keep this as a separate feature branch.
+
+Defer another deployment until the MVP is ready. Restore the deleted ECR repositories before publication, then follow the AWS guide one stage at a time with the developer running commands. Add bounded monitoring and rehearse backup/restore before retaining the MVP online. Automated EC2 CD remains later work. See [capacity and cost assumptions](deployment-learning-plan.md).
 
 ### To-do before public deployment: private vulnerability reporting
 
 [SECURITY.md](../SECURITY.md) now covers maintenance scope, a contact-request fallback, required report details and coordinated disclosure with best-effort responses. GitHub private vulnerability reporting was checked on 11 November 2026 and is disabled. Before public deployment, enable it in repository Settings → Advanced Security → Private vulnerability reporting, verify that the report form is available, then replace the fallback in SECURITY.md with the verified private reporting link. Repository settings have not been changed.
-
-## After the cloud demo: routes and stops
-
-Implement routes and stops, starting with the backend. Confirm the legacy use cases and define stops, localized names and ordered route stops. Add Flyway migrations, ADMIN CRUD endpoints, validation, integration tests and Swagger documentation. Follow with the Angular management screen in a separate slice.
 
 Additional bus fields are out of scope for the current project. Keep registration number, passenger capacity and active/inactive status; focus on passenger trips and schedules.
 
