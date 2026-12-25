@@ -40,6 +40,14 @@ export const routes: Routes = [
     canActivate: [requireAccount('ADMIN', 'DRIVER')],
     loadComponent: () => import('./features/account/account').then((m) => m.AccountPage),
   },
+  ...(['routes', 'stops'] as const).map((resource) => ({
+    path: resource,
+    title: 'nav.' + resource,
+    data: { resource },
+    canActivate: [requireAccount('ADMIN')],
+    loadComponent: () =>
+      import('./features/routing/routing-page').then((m) => m.RoutingPageComponent),
+  })),
   {
     path: '**',
     title: 'notFound.eyebrow',

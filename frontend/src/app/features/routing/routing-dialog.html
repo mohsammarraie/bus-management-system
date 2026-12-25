@@ -1,0 +1,200 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title id="routing-dialog-title" tabindex="-1">{{ t(title) }}</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-dialog-content>
+      <div class="dialog-body">
+        @if (readError(); as code) {
+          <p class="error" role="alert">{{ t('routing.errors.' + code) }}</p>
+          <button mat-button type="button" (click)="reload()">{{ t('routing.reload') }}</button>
+        }
+        @if (writeError(); as code) {
+          <p class="error" role="alert">{{ t('routing.errors.' + code) }}</p>
+          @if (reloadRequired()) {
+            <button mat-button type="button" (click)="reload()">{{ t('routing.reload') }}</button>
+          }
+        }
+        @if (data.mode === 'delete' && record(); as row) {
+          <p>
+            {{ t('routing.deletePrompt') }}
+            <strong
+              ><bdi>{{ label(row, language.language()) }}</bdi></strong
+            >
+          </p>
+        } @else if (
+          data.mode !== 'delete' && (data.mode === 'create' || record()) && !readError()
+        ) {
+          <fieldset [disabled]="busy()">
+            <legend class="visually-hidden">{{ t(title) }}</legend>
+            @if (isRoute) {
+              <mat-form-field>
+                <mat-label>{{ t('routing.code') }}</mat-label>
+                <input matInput required maxlength="32" formControlName="code" dir="ltr" />
+                <mat-error>{{ t('routing.fields.code') }}</mat-error>
+              </mat-form-field>
+            }
+            @for (group of groups; track group) {
+              <fieldset [formGroupName]="group" class="localized">
+                <legend>{{ t('routing.' + group) }}</legend>
+                @for (lang of languages; track lang) {
+                  <mat-form-field>
+                    <mat-label
+                      >{{ t('routing.' + group) }} · {{ t('routing.languages.' + lang) }}</mat-label
+                    >
+                    <input
+                      matInput
+                      [formControlName]="lang"
+                      [required]="lang === 'en'"
+                      [attr.dir]="lang === 'ar' ? 'rtl' : 'ltr'"
+                      maxlength="512"
+                    />
+                    <mat-error>{{ t('routing.fields.' + fieldError(group, lang)) }}</mat-error>
+                  </mat-form-field>
+                }
+              </fieldset>
+            }
+            <mat-slide-toggle formControlName="active">{{ t('buses.active') }}</mat-slide-toggle>
+            @if (isRoute) {
+              <section aria-labelledby="ordered-stops">
+                <h3 id="ordered-stops">{{ t('routing.orderedStops') }}</h3>
+                @if (atLimit()) {
+                  <p role="status">{{ t('routing.stopLimit') }}</p>
+                }
+                @if (order().length) {
+                  <ol class="stop-list" aria-labelledby="ordered-stops">
+                    @for (id of order(); track id; let index = $index) {
+                      @let name = orderedLabel(id);
+                      <li>
+                        <div class="stop-row">
+                          <bdi>{{ name }}</bdi>
+                          <div class="stop-actions">
+                            <button
+                              mat-icon-button
+                              type="button"
+                              [attr.aria-disabled]="index === 0"
+                              [attr.aria-label]="t('routing.moveUp', { name })"
+                              (click)="move(index, -1)"
+                            >
+                              <span aria-hidden="true">↑</span>
+                            </button>
+                            <button
+                              mat-icon-button
+                              type="button"
+                              [attr.aria-disabled]="index === order().length - 1"
+                              [attr.aria-label]="t('routing.moveDown', { name })"
+                              (click)="move(index, 1)"
+                            >
+                              <span aria-hidden="true">↓</span>
+                            </button>
+                            <button
+                              mat-icon-button
+                              type="button"
+                              [attr.aria-label]="t('routing.removeStop', { name })"
+                              (click)="removeStop(id); stopSearch.focus()"
+                            >
+                              <app-icon name="close" />
+                            </button>
+                          </div>
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                } @else {
+                  <p>{{ t('routing.noOrderedStops') }}</p>
+                }
+                <div class="stop-lookup">
+                  <mat-form-field>
+                    <mat-label>{{ t('routing.stops.search') }}</mat-label>
+                    <input
+                      #stopSearch
+                      matInput
+                      [formControl]="lookupSearch"
+                      maxlength="100"
+                      (keydown.enter)="searchStops($event)"
+                    />
+                  </mat-form-field>
+                  <button mat-button type="button" (click)="searchStops($event)">
+                    {{ t('buses.submitSearch') }}
+                  </button>
+                </div>
+                @if (lookingUp()) {
+                  <p role="status">{{ t('routing.loading') }}</p>
+                } @else if (lookupError(); as code) {
+                  <p class="error" role="alert">{{ t('routing.errors.' + code) }}</p>
+                  <button mat-button type="button" (click)="findStops(lookupQuery().page)">
+                    {{ t('buses.refresh') }}
+                  </button>
+                } @else if (lookup(); as page) {
+                  @if (!page.content.length) {
+                    <p role="status">{{ t('routing.stops.empty') }}</p>
+                  }
+                  <ul class="lookup-list" [attr.aria-label]="t('routing.availableStops')">
+                    @for (stop of page.content; track stop.id) {
+                      @let name = stopLabel(stop);
+                      <li class="stop-row">
+                        <span
+                          ><bdi>{{ name }}</bdi>
+                          @if (!stop.active) {
+                            · {{ t('buses.inactive') }}
+                          }
+                        </span>
+                        @if (order().includes(stop.id)) {
+                          <span>{{ t('routing.stopSelected') }}</span>
+                        } @else {
+                          <button
+                            mat-icon-button
+                            type="button"
+                            [disabled]="atLimit()"
+                            [attr.aria-label]="t('routing.addStop', { name })"
+                            [matTooltip]="t('routing.addStop', { name })"
+                            (click)="addStop(stop); stopSearch.focus()"
+                          >
+                            <app-icon name="plus" />
+                          </button>
+                        }
+                      </li>
+                    }
+                  </ul>
+                  @if (page.totalPages > 1) {
+                    <div class="lookup-pages">
+                      <button
+                        mat-button
+                        type="button"
+                        [disabled]="page.page === 0"
+                        (click)="findStops(page.page - 1); stopSearch.focus()"
+                      >
+                        {{ t('buses.paging.previous') }}
+                      </button>
+                      <span role="status">{{
+                        t('routing.pageOf', {
+                          page: language.formatNumber(page.page + 1),
+                          total: language.formatNumber(page.totalPages),
+                        })
+                      }}</span>
+                      <button
+                        mat-button
+                        type="button"
+                        [disabled]="page.page + 1 >= page.totalPages"
+                        (click)="findStops(page.page + 1); stopSearch.focus()"
+                      >
+                        {{ t('buses.paging.next') }}
+                      </button>
+                    </div>
+                  }
+                }
+              </section>
+            }
+          </fieldset>
+        }
+        <app-loading-overlay [active]="busy()" [label]="t('routing.loading')" />
+      </div>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button id="routing-cancel" mat-button type="button" mat-dialog-close [disabled]="saving()">
+        {{ t('routing.cancel') }}
+      </button>
+      <button mat-flat-button type="submit" [disabled]="blocked()">
+        {{ t(data.mode === 'delete' ? 'routing.delete' : 'routing.save') }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</ng-container>

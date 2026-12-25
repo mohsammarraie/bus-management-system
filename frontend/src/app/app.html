@@ -80,6 +80,26 @@
                 >
                 <a
                   mat-list-item
+                  routerLink="/routes"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                  (click)="navigateFromMenu(drawer, main)"
+                >
+                  <app-icon matListItemIcon name="route" />
+                  <span matListItemTitle>{{ t('nav.routes') }}</span>
+                </a>
+                <a
+                  mat-list-item
+                  routerLink="/stops"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                  (click)="navigateFromMenu(drawer, main)"
+                >
+                  <app-icon matListItemIcon name="pin" />
+                  <span matListItemTitle>{{ t('nav.stops') }}</span>
+                </a>
+                <a
+                  mat-list-item
                   routerLink="/administration"
                   routerLinkActive="active"
                   ariaCurrentWhenActive="page"
@@ -99,9 +119,6 @@
               }
             </mat-nav-list>
             <ul class="planned-nav" [attr.aria-label]="t('overview.soon')">
-              <li>
-                <app-icon name="route" /><span>{{ t('nav.routes') }}</span>
-              </li>
               <li>
                 <app-icon name="pin" /><span>{{ t('nav.trips') }}</span>
               </li>

@@ -1,0 +1,170 @@
+<ng-container *transloco="let t">
+  <div class="heading">
+    <h1 id="page-title" tabindex="-1">{{ t('nav.' + resource) }}</h1>
+    <button #add mat-flat-button type="button" (click)="open('create', $event)">
+      <app-icon name="plus" />{{ t('routing.' + resource + '.add') }}
+    </button>
+  </div>
+  <form class="filters" [formGroup]="filters" (ngSubmit)="search()">
+    <mat-form-field>
+      <mat-label>{{ t('routing.' + resource + '.search') }}</mat-label>
+      <input matInput formControlName="q" maxlength="100" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ t('buses.status') }}</mat-label>
+      <mat-select formControlName="active">
+        <mat-option value="all">{{ t('buses.all') }}</mat-option>
+        <mat-option value="true">{{ t('buses.active') }}</mat-option>
+        <mat-option value="false">{{ t('buses.inactive') }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <div class="filter-actions">
+      <button mat-flat-button type="submit">
+        <app-icon name="search" />{{ t('buses.submitSearch') }}
+      </button>
+      <button mat-button type="button" (click)="resetFilters()">
+        {{ t('buses.resetFilters') }}
+      </button>
+      <button
+        mat-icon-button
+        type="button"
+        (click)="refresh()"
+        [attr.aria-label]="t('buses.refresh')"
+        [matTooltip]="t('buses.refresh')"
+      >
+        <app-icon name="refresh" />
+      </button>
+    </div>
+  </form>
+
+  @if (error(); as code) {
+    <p class="error" role="alert">{{ t('routing.errors.' + code) }}</p>
+  }
+  <div class="results">
+    <div class="table-frame" [attr.aria-busy]="loading()">
+      <table
+        mat-table
+        [dataSource]="rows()"
+        matSort
+        [matSortActive]="query().sort"
+        [matSortDirection]="query().direction"
+        matSortDisableClear
+        (matSortChange)="sortChanged($event)"
+      >
+        <caption>
+          {{
+            t('nav.' + resource)
+          }}
+        </caption>
+        <ng-container [matColumnDef]="primary">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            [sortActionDescription]="t('routing.sort', { field: t('routing.' + primary) })"
+          >
+            {{ t('routing.' + primary) }}
+          </th>
+          <td mat-cell *matCellDef="let row">
+            <strong
+              ><bdi>{{ label(row, language.language()) }}</bdi></strong
+            >
+            @if (row.source && row.destination) {
+              <span class="endpoints"
+                ><bdi>{{ localized(row.source, language.language()) }}</bdi> ·
+                <bdi>{{ localized(row.destination, language.language()) }}</bdi></span
+              >
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="active">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            mat-sort-header
+            [sortActionDescription]="t('routing.sort', { field: t('buses.status') })"
+          >
+            {{ t('buses.status') }}
+          </th>
+          <td mat-cell *matCellDef="let row">
+            <span class="status" [class.inactive]="!row.active">{{
+              t(row.active ? 'buses.active' : 'buses.inactive')
+            }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>
+            <span class="actions-label">{{ t('buses.actions') }}</span>
+          </th>
+          <td mat-cell *matCellDef="let row">
+            @let name = label(row, language.language());
+            @if (compact()) {
+              <button
+                mat-icon-button
+                type="button"
+                #menuTrigger="matMenuTrigger"
+                [matMenuTriggerFor]="actions"
+                [attr.aria-label]="t('buses.actionsFor', { registration: name })"
+              >
+                <app-icon name="more" />
+              </button>
+              <mat-menu #actions="matMenu">
+                <button
+                  mat-menu-item
+                  type="button"
+                  (click)="open('edit', $event, row, menuTrigger)"
+                >
+                  <app-icon name="edit" />{{ t('routing.edit') }}
+                </button>
+                <button
+                  mat-menu-item
+                  type="button"
+                  (click)="open('delete', $event, row, menuTrigger)"
+                >
+                  <app-icon name="delete" />{{ t('routing.delete') }}
+                </button>
+              </mat-menu>
+            } @else {
+              <div class="row-actions">
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="open('edit', $event, row)"
+                  [attr.aria-label]="t('routing.editRow', { name })"
+                  [matTooltip]="t('routing.edit')"
+                >
+                  <app-icon name="edit" />
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="open('delete', $event, row)"
+                  [attr.aria-label]="t('routing.deleteRow', { name })"
+                  [matTooltip]="t('routing.delete')"
+                >
+                  <app-icon name="delete" />
+                </button>
+              </div>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+      @if (!loading() && !error() && !rows().length) {
+        <p class="empty" role="status">{{ t('routing.' + resource + '.empty') }}</p>
+      }
+    </div>
+    <app-loading-overlay [active]="loading()" [label]="t('routing.loading')" />
+  </div>
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="query().page"
+    [pageSize]="query().size"
+    [pageSizeOptions]="[10, 20, 50, 100]"
+    showFirstLastButtons
+    [disabled]="loading()"
+    (page)="pageChanged($event)"
+    [attr.aria-label]="t('routing.pagination')"
+  />
+</ng-container>

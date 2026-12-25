@@ -2,7 +2,7 @@
 
 A modernization of a bus management application using Angular, Spring Boot and PostgreSQL.
 
-**Implemented:** ADMIN bus CRUD screen, routes/stops backend APIs, server-side search/pagination, session authentication, passenger signup, English/German/Arabic, RTL and Light/Dark/System appearance. Routes/stops screens, schedules, trips and live Leaflet tracking are planned; see the [roadmap](docs/next-steps.md).
+**Implemented:** ADMIN management of buses, routes and stops, with server-side search and pagination. The app supports session authentication, passenger signup, English/German/Arabic, RTL and Light/Dark/System appearance. See the [roadmap](docs/next-steps.md) for scheduling, trips and live Leaflet tracking.
 
 ## Stack
 

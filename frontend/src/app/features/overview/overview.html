@@ -21,13 +21,13 @@
           <div class="card-top">
             <span class="feature-icon"><app-icon [name]="feature.icon" /></span
             ><span class="soon">{{
-              t(feature.key === 'buses' ? 'buses.management' : 'overview.soon')
+              t(feature.key === 'trips' ? 'overview.soon' : 'buses.management')
             }}</span>
           </div>
           <h3>{{ t('overview.' + feature.key + 'Title') }}</h3>
           <p>{{ t('overview.' + feature.key + 'Body') }}</p>
-          @if (feature.key === 'buses' && auth.hasAnyRole('ADMIN')) {
-            <a mat-button routerLink="/buses">{{ t('nav.buses') }}</a>
+          @if (feature.key !== 'trips' && auth.hasAnyRole('ADMIN')) {
+            <a mat-button [routerLink]="'/' + feature.key">{{ t('nav.' + feature.key) }}</a>
           }
         </mat-card>
       }

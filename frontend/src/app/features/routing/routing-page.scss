@@ -1,0 +1,122 @@
+@use '../../../styles/breakpoints';
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.heading,
+.filters,
+.filter-actions,
+.row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.heading {
+  justify-content: space-between;
+  margin-block-end: 20px;
+}
+.heading h1 {
+  margin: 0;
+}
+.filters {
+  align-items: flex-start;
+  margin-block-end: 12px;
+}
+.filters mat-form-field {
+  flex: 1 1 180px;
+}
+.filter-actions {
+  min-block-size: 56px;
+}
+.results {
+  position: relative;
+}
+.table-frame {
+  min-block-size: 130px;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--app-color-border);
+  border-radius: 12px;
+}
+table {
+  inline-size: 100%;
+}
+caption {
+  padding: 14px;
+  text-align: start;
+  font-weight: 700;
+}
+td,
+th {
+  text-align: start;
+}
+bdi {
+  overflow-wrap: anywhere;
+}
+.endpoints {
+  display: block;
+  color: var(--app-color-muted);
+}
+.mat-column-active {
+  inline-size: 120px;
+}
+.mat-column-actions {
+  inline-size: 128px;
+}
+.row-actions {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 16px;
+  background: var(--app-color-soft);
+  color: var(--app-color-on-soft);
+}
+.status.inactive {
+  background: var(--app-color-canvas);
+  color: var(--app-color-muted);
+}
+.empty {
+  padding: 12px;
+  text-align: center;
+}
+.error {
+  color: var(--mat-sys-error);
+}
+button[mat-flat-button] app-icon,
+button[mat-menu-item] app-icon {
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+@include breakpoints.down(breakpoints.$stacked-form) {
+  .filters mat-form-field {
+    flex-basis: 100%;
+  }
+}
+@include breakpoints.down(breakpoints.$compact) {
+  table {
+    table-layout: fixed;
+  }
+  td,
+  th {
+    padding-inline: 5px;
+    overflow-wrap: anywhere;
+  }
+  .mat-column-active {
+    inline-size: 88px;
+  }
+  .mat-column-actions {
+    inline-size: 56px;
+  }
+  .actions-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

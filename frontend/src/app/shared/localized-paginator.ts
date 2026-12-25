@@ -1,18 +1,24 @@
-import { effect, inject, Injectable } from '@angular/core';
+import { effect, inject, Injectable, InjectionToken } from '@angular/core';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslocoService } from '@jsverse/transloco';
-import { LanguageService } from '../../core/i18n/language.service';
+import { LanguageService } from '../core/i18n/language.service';
+
+export const PAGINATOR_SIZE_LABEL = new InjectionToken<string>('Paginator size label', {
+  factory: () => 'buses.paging.size',
+});
 
 @Injectable()
-export class BusesPaginator extends MatPaginatorIntl {
+export class LocalizedPaginator extends MatPaginatorIntl {
   private readonly language = inject(LanguageService);
   private readonly translations = inject(TranslocoService);
+
+  private readonly sizeLabel = inject(PAGINATOR_SIZE_LABEL);
 
   constructor() {
     super();
     effect(() => {
       this.language.language();
-      this.itemsPerPageLabel = this.translations.translate('buses.paging.size');
+      this.itemsPerPageLabel = this.translations.translate(this.sizeLabel);
       this.nextPageLabel = this.translations.translate('buses.paging.next');
       this.previousPageLabel = this.translations.translate('buses.paging.previous');
       this.firstPageLabel = this.translations.translate('buses.paging.first');

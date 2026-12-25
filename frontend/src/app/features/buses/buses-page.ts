@@ -39,7 +39,7 @@ import {
   busQueryParams,
   sameBusQuery,
 } from './buses-query';
-import { BusesPaginator } from './buses-paginator';
+import { LocalizedPaginator } from '../../shared/localized-paginator';
 import { busesActions, busesFeature } from './buses.state';
 
 @Component({
@@ -60,7 +60,7 @@ import { busesActions, busesFeature } from './buses.state';
     LoadingOverlay,
     TranslocoDirective,
   ],
-  providers: [{ provide: MatPaginatorIntl, useClass: BusesPaginator }],
+  providers: [{ provide: MatPaginatorIntl, useClass: LocalizedPaginator }],
   templateUrl: './buses-page.html',
   styleUrl: './buses-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
