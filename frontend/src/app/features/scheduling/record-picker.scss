@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.picker-heading,
+.search,
+.pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.search {
+  align-items: flex-start;
+  margin-block-start: 10px;
+}
+.search button {
+  margin-block-start: 8px;
+}
+.search mat-form-field {
+  flex: 1 1 160px;
+}
+.choices {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+.choices button {
+  max-inline-size: 100%;
+  min-block-size: 44px;
+}
+bdi {
+  overflow-wrap: anywhere;
+}
+.pages {
+  justify-content: space-between;
+}

@@ -12,10 +12,11 @@
 - Opt-in synthetic buses; Docker images/Compose; independent backend, frontend and container CI.
 - Temporary AWS demo verified and cleaned up; reusable configuration and an [operator-run deployment guide](aws-deployment.md).
 - ADMIN [routes and stops API and Angular screens](routes-and-stops-api.md), with localized labels, ordered route stops, URL filters and version checks.
+- ADMIN [scheduling API and Angular screens](scheduling-api.md), with overnight timetables, dated bus bookings and a filterable assignment overview.
 
 ## Next step
 
-The [scheduling backend](scheduling-api.md) adds reusable timetables, dated bus bookings and a filterable assignment overview. After merging it, build the ADMIN Angular timetable editor and assignment overview. Include overnight offsets, localized stop names, and actionable messages for bus conflicts and stale edits.
+Build the trip lifecycle backend. Define how a driver is assigned to a dated bus booking, then enforce driver ownership and one active trip per assignment. Cover duplicate starts and concurrent state changes in PostgreSQL tests.
 
 Defer another deployment until the MVP is ready. Restore the deleted ECR repositories before publication, then follow the AWS guide one stage at a time with the developer running commands. Add bounded monitoring and rehearse backup/restore before retaining the MVP online. Automated EC2 CD remains later work. See [capacity and cost assumptions](deployment-learning-plan.md).
 
@@ -27,10 +28,9 @@ Additional bus fields are out of scope for the current project. Keep registratio
 
 ## Feature sequence
 
-1. Schedules, assignments and schedule overview, including database integrity and concurrent assignment checks.
-2. Trip lifecycle with driver assignment/ownership enforcement.
-3. Foreground phone location capture and Leaflet tracking with stale/offline states.
-4. Reports and operational views.
+1. Trip lifecycle with driver assignment/ownership enforcement.
+2. Foreground phone location capture and Leaflet tracking with stale/offline states.
+3. Reports and operational views.
 
 Each slice includes backend authorization, relevant tests, en/de/ar, RTL, mobile and accessibility checks. SMTP/email verification remains post-MVP.
 

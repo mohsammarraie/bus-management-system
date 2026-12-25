@@ -1,0 +1,101 @@
+@use '../../../styles/breakpoints';
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.heading,
+.tabs,
+.filter-actions,
+.row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.heading {
+  justify-content: space-between;
+}
+.heading h1 {
+  margin: 0;
+}
+.tabs {
+  margin-block: 12px 20px;
+}
+.tabs [aria-current='page'] {
+  background: var(--app-color-soft);
+  color: var(--app-color-on-soft);
+}
+.filters {
+  display: grid;
+  gap: 10px;
+}
+.filters mat-form-field {
+  max-inline-size: 270px;
+}
+.zone {
+  color: var(--app-color-muted);
+}
+.detail {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.results {
+  position: relative;
+}
+.table-frame {
+  min-block-size: 120px;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--app-color-border);
+  border-radius: 12px;
+}
+table {
+  inline-size: 100%;
+}
+caption {
+  padding: 14px;
+  text-align: start;
+  font-weight: 700;
+}
+td,
+th {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+td {
+  padding-block: 8px;
+}
+.empty {
+  padding: 12px;
+  text-align: center;
+}
+.error {
+  color: var(--mat-sys-error);
+}
+button[mat-flat-button] app-icon {
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+@include breakpoints.down(breakpoints.$compact) {
+  table {
+    table-layout: fixed;
+  }
+  td,
+  th {
+    padding-inline: 5px;
+  }
+  .mat-column-route {
+    inline-size: 33%;
+  }
+  .mat-column-actions {
+    inline-size: 56px;
+  }
+  .actions-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

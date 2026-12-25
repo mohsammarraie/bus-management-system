@@ -15,7 +15,9 @@
     "open": "Open navigation",
     "close": "Close navigation",
     "skip": "Skip to content",
-    "stops": "Stops"
+    "stops": "Stops",
+    "schedules": "Schedules",
+    "scheduleAssignments": "Bus assignments"
   },
   "language": {
     "label": "Language",
@@ -270,6 +272,93 @@
         "edit": "Stop updated.",
         "delete": "Stop deleted."
       }
+    }
+  },
+  "scheduling": {
+    "closePicker": "Close choices",
+    "loadFailed": "Could not load data. Try refreshing.",
+    "noChoices": "No matching records.",
+    "date": "Service date",
+    "sameDay": "Same day",
+    "nextDay": "Next day",
+    "reloadStops": "Use current route stops",
+    "timeHint": "Enter times in travel order ({{zone}}).",
+    "timeFor": "Time at {{name}}",
+    "dayFor": "Day at {{name}}",
+    "tooFewStops": "This route needs at least two stops.",
+    "zone": "Service time zone: {{zone}}",
+    "window": "Time window",
+    "starts": "Starts",
+    "ends": "Ends",
+    "pick": {
+      "routes": "Route",
+      "buses": "Bus",
+      "schedules": "Timetable"
+    },
+    "choose": {
+      "routes": "Choose route",
+      "buses": "Choose bus",
+      "schedules": "Choose timetable"
+    },
+    "search": {
+      "routes": "Search routes",
+      "buses": "Search buses"
+    },
+    "validation": {
+      "chooseRoute": "Choose a route first.",
+      "invalidTimes": "Times must increase in travel order and span less than 24 hours.",
+      "chooseSchedule": "Choose an active timetable.",
+      "chooseBus": "Choose a bus.",
+      "invalidDate": "Enter a valid service date from 2000 to 9999.",
+      "clock": "Enter a time in HH:mm format."
+    },
+    "schedules": {
+      "create": "Add timetable",
+      "edit": "Edit timetable",
+      "delete": "Delete timetable",
+      "deleteAction": "Delete",
+      "confirm": "Permanently delete this timetable?",
+      "empty": "No timetables found.",
+      "saved": {
+        "create": "Timetable added.",
+        "edit": "Timetable updated.",
+        "delete": "Timetable deleted."
+      }
+    },
+    "schedule-assignments": {
+      "create": "Assign bus",
+      "edit": "Edit assignment",
+      "delete": "Release assignment",
+      "deleteAction": "Release bus",
+      "confirm": "Release the bus from this assignment?",
+      "empty": "No assignments found.",
+      "saved": {
+        "create": "Bus assigned.",
+        "edit": "Assignment updated.",
+        "delete": "Bus released."
+      }
+    },
+    "errors": {
+      "SCHEDULE_STOPS_INVALID": "The route stop order has changed. Load the current stops and review their times.",
+      "SCHEDULE_TIMES_INVALID": "Review the stop times and next-day offsets.",
+      "SERVICE_DATE_INVALID": "This service date is invalid or has an ambiguous local time.",
+      "SCHEDULE_NOT_FOUND": "This timetable no longer exists.",
+      "ASSIGNMENT_NOT_FOUND": "This assignment no longer exists.",
+      "BUS_NOT_FOUND": "This bus no longer exists.",
+      "SCHEDULE_VERSION_CONFLICT": "The timetable changed. Reloading replaces unsaved changes.",
+      "ASSIGNMENT_VERSION_CONFLICT": "The assignment changed. Reloading replaces unsaved changes.",
+      "SCHEDULE_IN_USE": "This timetable has assignments. You can deactivate it or create a new timetable with different times.",
+      "SCHEDULE_DATE_CONFLICT": "A bus is already assigned to this timetable on that date.",
+      "BUS_ASSIGNMENT_CONFLICT": "This bus has a booking that overlaps or touches this window. Choose another bus or date.",
+      "SCHEDULE_INACTIVE": "This timetable is inactive.",
+      "ROUTE_INACTIVE": "This route is inactive.",
+      "BUS_INACTIVE": "This bus is inactive.",
+      "UNAVAILABLE": "We could not confirm the result. If you tried to save or delete, close the dialog and refresh the list before trying again.",
+      "INVALID_REQUEST": "The request was not accepted. Check the details and try again.",
+      "VALIDATION_FAILED": "Some fields are invalid. Review the details.",
+      "AUTHENTICATION_REQUIRED": "Your session has ended. Log in again to continue.",
+      "ACCESS_DENIED": "You do not have permission for this action.",
+      "ROUTE_NOT_FOUND": "This route no longer exists."
     }
   }
 }

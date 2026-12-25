@@ -15,7 +15,9 @@
     "open": "Navigation öffnen",
     "close": "Navigation schließen",
     "skip": "Zum Inhalt springen",
-    "stops": "Haltestellen"
+    "stops": "Haltestellen",
+    "schedules": "Fahrpläne",
+    "scheduleAssignments": "Buszuweisungen"
   },
   "language": {
     "label": "Sprache",
@@ -270,6 +272,93 @@
         "edit": "Haltestelle aktualisiert.",
         "delete": "Haltestelle gelöscht."
       }
+    }
+  },
+  "scheduling": {
+    "closePicker": "Auswahl schließen",
+    "loadFailed": "Daten konnten nicht geladen werden. Aktualisieren Sie die Ansicht.",
+    "noChoices": "Keine passenden Einträge.",
+    "date": "Betriebstag",
+    "sameDay": "Am selben Tag",
+    "nextDay": "Am nächsten Tag",
+    "reloadStops": "Aktuelle Haltestellen der Route verwenden",
+    "timeHint": "Geben Sie die Zeiten in Fahrreihenfolge ein ({{zone}}).",
+    "timeFor": "Uhrzeit an {{name}}",
+    "dayFor": "Tag an {{name}}",
+    "tooFewStops": "Diese Route benötigt mindestens zwei Haltestellen.",
+    "zone": "Zeitzone des Betriebs: {{zone}}",
+    "window": "Zeitfenster",
+    "starts": "Beginn",
+    "ends": "Ende",
+    "pick": {
+      "routes": "Route",
+      "buses": "Bus",
+      "schedules": "Fahrplan"
+    },
+    "choose": {
+      "routes": "Route auswählen",
+      "buses": "Bus auswählen",
+      "schedules": "Fahrplan auswählen"
+    },
+    "search": {
+      "routes": "Routen suchen",
+      "buses": "Busse suchen"
+    },
+    "validation": {
+      "chooseRoute": "Wählen Sie zuerst eine Route.",
+      "invalidTimes": "Die Zeiten müssen in Fahrreihenfolge steigen und weniger als 24 Stunden umfassen.",
+      "chooseSchedule": "Wählen Sie einen aktiven Fahrplan.",
+      "chooseBus": "Wählen Sie einen Bus.",
+      "invalidDate": "Geben Sie einen gültigen Betriebstag von 2000 bis 9999 ein.",
+      "clock": "Geben Sie die Uhrzeit im Format HH:mm ein."
+    },
+    "schedules": {
+      "create": "Fahrplan hinzufügen",
+      "edit": "Fahrplan bearbeiten",
+      "delete": "Fahrplan löschen",
+      "deleteAction": "Löschen",
+      "confirm": "Diesen Fahrplan endgültig löschen?",
+      "empty": "Keine Fahrpläne gefunden.",
+      "saved": {
+        "create": "Fahrplan hinzugefügt.",
+        "edit": "Fahrplan aktualisiert.",
+        "delete": "Fahrplan gelöscht."
+      }
+    },
+    "schedule-assignments": {
+      "create": "Bus zuweisen",
+      "edit": "Zuweisung bearbeiten",
+      "delete": "Zuweisung aufheben",
+      "deleteAction": "Bus freigeben",
+      "confirm": "Den Bus für diese Zuweisung freigeben?",
+      "empty": "Keine Zuweisungen gefunden.",
+      "saved": {
+        "create": "Bus zugewiesen.",
+        "edit": "Zuweisung aktualisiert.",
+        "delete": "Bus freigegeben."
+      }
+    },
+    "errors": {
+      "SCHEDULE_STOPS_INVALID": "Die Reihenfolge der Haltestellen hat sich geändert. Laden Sie die aktuellen Haltestellen und prüfen Sie die Zeiten.",
+      "SCHEDULE_TIMES_INVALID": "Prüfen Sie die Haltestellenzeiten und Tageswechsel.",
+      "SERVICE_DATE_INVALID": "Der Betriebstag ist ungültig oder enthält eine mehrdeutige Ortszeit.",
+      "SCHEDULE_NOT_FOUND": "Dieser Fahrplan existiert nicht mehr.",
+      "ASSIGNMENT_NOT_FOUND": "Diese Zuweisung existiert nicht mehr.",
+      "BUS_NOT_FOUND": "Dieser Bus existiert nicht mehr.",
+      "SCHEDULE_VERSION_CONFLICT": "Der Fahrplan wurde geändert. Beim Neuladen gehen ungespeicherte Änderungen verloren.",
+      "ASSIGNMENT_VERSION_CONFLICT": "Die Zuweisung wurde geändert. Beim Neuladen gehen ungespeicherte Änderungen verloren.",
+      "SCHEDULE_IN_USE": "Dieser Fahrplan hat Zuweisungen. Deaktivieren Sie ihn oder erstellen Sie einen neuen Fahrplan mit anderen Zeiten.",
+      "SCHEDULE_DATE_CONFLICT": "Für diesen Fahrplan ist an diesem Tag bereits ein Bus zugewiesen.",
+      "BUS_ASSIGNMENT_CONFLICT": "Dieser Bus hat eine überlappende oder direkt anschließende Buchung. Wählen Sie einen anderen Bus oder Tag.",
+      "SCHEDULE_INACTIVE": "Dieser Fahrplan ist inaktiv.",
+      "ROUTE_INACTIVE": "Diese Route ist inaktiv.",
+      "BUS_INACTIVE": "Dieser Bus ist inaktiv.",
+      "UNAVAILABLE": "Das Ergebnis konnte nicht bestätigt werden. Schließen Sie nach einem Speicherversuch oder Löschversuch den Dialog und aktualisieren Sie die Liste.",
+      "INVALID_REQUEST": "Die Anfrage wurde abgelehnt. Prüfen Sie die Angaben und versuchen Sie es erneut.",
+      "VALIDATION_FAILED": "Einige Felder sind ungültig. Prüfen Sie die Angaben.",
+      "AUTHENTICATION_REQUIRED": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+      "ACCESS_DENIED": "Sie sind für diese Aktion nicht berechtigt.",
+      "ROUTE_NOT_FOUND": "Diese Route existiert nicht mehr."
     }
   }
 }
