@@ -101,6 +101,15 @@ def sql(query):
                    '-v', 'ON_ERROR_STOP=1', '-Atc', query, capture=True).strip()
 
 
+def verify_migrations():
+    expected = sorted(path.name for path in
+                      (ROOT / 'backend/src/main/resources/db/migration').glob('V*__*.sql'))
+    assert expected, 'No versioned Flyway migrations found in source'
+    applied = sorted(sql('''SELECT script FROM bus_management.flyway_schema_history
+                            WHERE success AND version IS NOT NULL''').splitlines())
+    assert applied == expected, f'Expected Flyway migrations {expected}, found {applied}'
+
+
 def verify_demo_data():
     assert sql('SELECT count(*) FROM bus_management.buses') == '0', 'Startup must not seed buses'
 
@@ -176,14 +185,14 @@ try:
                        env=dict(ENV, CI='true', PLAYWRIGHT_BASE_URL=BASE), check=True)
         subprocess.run(['node', 'e2e/auth-browser-smoke.ts'], cwd=ROOT / 'frontend',
                        env=dict(ENV, PLAYWRIGHT_BASE_URL='http://localhost:' + ENV['FRONTEND_PORT']), check=True)
-    assert sql('SELECT count(*) FROM bus_management.flyway_schema_history WHERE success AND version IS NOT NULL') == '1'
+    verify_migrations()
     sql("INSERT INTO bus_management.buses (registration_number, capacity) VALUES ('SMOKE-ONLY', 40)")
     compose('down')  # Keep this disposable project's volume to verify recreation.
     compose('up', '-d', '--wait', '--wait-timeout', '240')
     assert sql("SELECT count(*) FROM bus_management.buses WHERE registration_number='SMOKE-ONLY'") == '1'
     assert sql("SELECT capacity || ',' || version FROM bus_management.buses WHERE registration_number='DEMO-BUS-001'") == '55,1'
     assert sql("SELECT count(*) FROM bus_management.buses WHERE registration_number='USER-CREATED-SMOKE'") == '1'
-    assert sql('SELECT count(*) FROM bus_management.flyway_schema_history WHERE success AND version IS NOT NULL') == '1'
+    verify_migrations()
     keycloak_health(200)
     verify_auth('http://localhost:' + ENV['FRONTEND_PORT'], ENV['DEMO_USER_PASSWORD'], registered)
     compose('stop', 'db')
