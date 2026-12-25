@@ -1,0 +1,81 @@
+<ng-container *transloco="let t">
+  <div class="picker-heading">
+    <strong>{{ t('scheduling.pick.' + kind()) }}</strong>
+    @if (selected(); as item) {
+      <bdi>{{ item.label }}</bdi>
+    }
+    <button
+      #change
+      mat-stroked-button
+      type="button"
+      [attr.aria-expanded]="browsing()"
+      (click)="browse()"
+    >
+      {{ t(browsing() ? 'scheduling.closePicker' : 'scheduling.choose.' + kind()) }}
+    </button>
+  </div>
+  @if (browsing()) {
+    @if (kind() !== 'schedules') {
+      <div class="search">
+        <mat-form-field>
+          <mat-label>{{ t('scheduling.search.' + kind()) }}</mat-label>
+          <input
+            matInput
+            [formControl]="query"
+            maxlength="100"
+            (keydown.enter)="submitSearch($event)"
+          />
+        </mat-form-field>
+        <button mat-button type="button" (click)="submitSearch($event)">
+          {{ t('buses.submitSearch') }}
+        </button>
+      </div>
+    }
+    @if (loading()) {
+      <p role="status">{{ t('routing.loading') }}</p>
+    } @else if (failed()) {
+      <p role="alert">{{ t('scheduling.loadFailed') }}</p>
+      <button mat-button type="button" (click)="retry()">{{ t('buses.refresh') }}</button>
+    } @else if (results(); as page) {
+      @if (page.content.length === 0) {
+        <p role="status">{{ t('scheduling.noChoices') }}</p>
+      } @else {
+        <ul class="choices" [attr.aria-label]="t('scheduling.pick.' + kind())">
+          @for (choice of page.content; track choice.id) {
+            <li>
+              <button mat-button type="button" (click)="select(choice)">
+                <bdi>{{ choice.label }}</bdi>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @if (page.totalPages > 1) {
+        <div class="pages">
+          <button
+            mat-button
+            type="button"
+            [disabled]="page.page === 0"
+            (click)="load(page.page - 1)"
+          >
+            {{ t('buses.paging.previous') }}
+          </button>
+          <span role="status">{{
+            t('routing.pageOf', {
+              page: language.formatNumber(page.page + 1),
+              total: language.formatNumber(page.totalPages),
+            })
+          }}</span>
+          <button
+            mat-button
+            type="button"
+            [disabled]="page.page + 1 >= page.totalPages"
+            (click)="load(page.page + 1)"
+          >
+            {{ t('buses.paging.next') }}
+          </button>
+        </div>
+      }
+    }
+  }
+</ng-container>

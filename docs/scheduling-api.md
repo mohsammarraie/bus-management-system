@@ -51,7 +51,13 @@ sh scripts/seed-demo-routing.sh
 sh scripts/seed-demo-scheduling.sh
 ```
 
-The scheduling seed uses the active Riverton routes and demo buses to create morning, evening and overnight timetables, with bookings on January 15 and 16, 2027. It skips any matching timetable on rerun and skips bookings that conflict with an existing reservation. Sign in as an admin and use Swagger to browse `GET /api/v1/schedules` and `GET /api/v1/schedule-assignments?serviceDate=2027-01-15`.
+The scheduling seed uses the active Riverton routes and demo buses to create morning, evening and overnight timetables, with bookings on January 15 and 16, 2027. It skips any matching timetable on rerun and skips bookings that conflict with an existing reservation. Sign in as an admin and open **Schedules** or **Bus assignments**. Set the service date to January 15 or 16, 2027 to see that day's bookings.
+
+## Angular management
+
+Open **Schedules** (`/schedules`) in the admin navigation. The timetable editor takes the stop order from the selected route. Choose **Next day** for stops after midnight. An existing timetable opens with its saved stop snapshot. For an unassigned timetable, **Use current route stops** brings in the route's latest stop order.
+
+Open **Bus assignments** (`/schedule-assignments`) to reserve, reassign or release a bus. The overview shows the service date and both ends of the booking window in `Asia/Amman`. Select **Search** to apply route, bus or service-date filters. The applied filters and pagination persist in the URL. Booking conflicts preserve the draft. Reloading after a stale edit replaces the draft with the latest saved values.
 
 ## Errors and persistence
 

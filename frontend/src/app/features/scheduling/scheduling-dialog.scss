@@ -1,0 +1,49 @@
+form {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.content {
+  position: relative;
+  min-block-size: 72px;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.times {
+  padding-inline-start: 24px;
+}
+.times li {
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--app-color-border);
+}
+.stop-name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.times mat-form-field,
+.date {
+  display: block;
+  margin-block-start: 8px;
+}
+.error {
+  color: var(--mat-sys-error);
+}
+app-scheduling-record-picker {
+  margin-block: 8px;
+}
+mat-dialog-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}

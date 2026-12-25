@@ -48,6 +48,19 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/routing/routing-page').then((m) => m.RoutingPageComponent),
   })),
+  ...(
+    [
+      ['schedules', 'nav.schedules'],
+      ['schedule-assignments', 'nav.scheduleAssignments'],
+    ] as const
+  ).map(([resource, title]) => ({
+    path: resource,
+    title,
+    data: { resource },
+    canActivate: [requireAccount('ADMIN')],
+    loadComponent: () =>
+      import('./features/scheduling/scheduling-page').then((m) => m.SchedulingPage),
+  })),
   {
     path: '**',
     title: 'notFound.eyebrow',

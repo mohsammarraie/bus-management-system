@@ -1,0 +1,151 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title id="scheduling-title">{{ t(title) }}</h2>
+  <form [formGroup]="timetableForm" (ngSubmit)="submit()">
+    <mat-dialog-content>
+      <div class="content">
+        @if (loadError(); as code) {
+          <p role="alert" class="error">
+            {{ t(code === 'UNAVAILABLE' ? 'scheduling.loadFailed' : 'scheduling.errors.' + code) }}
+          </p>
+          <button mat-button type="button" (click)="retryLoad()">{{ t('buses.refresh') }}</button>
+        }
+        @if (error(); as code) {
+          <p role="alert" class="error">{{ t('scheduling.errors.' + code) }}</p>
+          @if (conflict()) {
+            <button mat-button type="button" (click)="reload()">{{ t('routing.reload') }}</button>
+          }
+        }
+        @if (inputError(); as code) {
+          <p role="alert" class="error">{{ t('scheduling.validation.' + code) }}</p>
+        }
+        @if (deleting) {
+          @if (record(); as row) {
+            <p>
+              {{ t('scheduling.' + data.resource + '.confirm') }}
+              <strong
+                ><bdi>{{ row.routeCode }} · #{{ language.formatNumber(row.id) }}</bdi></strong
+              >
+            </p>
+          }
+        } @else {
+          <fieldset [attr.inert]="busy() ? '' : null">
+            <legend class="sr-only">{{ t(title) }}</legend>
+            @if (scheduleMode) {
+              @if (editing) {
+                @if (route(); as selected) {
+                  <p>
+                    <strong>{{ t('scheduling.pick.routes') }}</strong>
+                    <bdi>{{ selected.label }}</bdi>
+                  </p>
+                  <button mat-button type="button" (click)="selectRoute(selected)">
+                    {{ t('scheduling.reloadStops') }}
+                  </button>
+                }
+              } @else {
+                <app-scheduling-record-picker
+                  kind="routes"
+                  [activeOnly]="true"
+                  [selected]="route()"
+                  (picked)="selectRoute($event)"
+                />
+              }
+              @if (stops().length > 1) {
+                <p>{{ t('scheduling.timeHint', { zone }) }}</p>
+                <ol class="times" formArrayName="stopTimes">
+                  @for (stop of stops(); track stop.stopId; let index = $index) {
+                    <li [formGroupName]="index">
+                      @let stopName = name(stop.name, language.language());
+                      <bdi class="stop-name">{{ stopName }}</bdi>
+                      <mat-form-field>
+                        <mat-label>{{ t('scheduling.timeFor', { name: stopName }) }}</mat-label>
+                        <input matInput type="time" required formControlName="time" />
+                        <mat-error>{{ t('scheduling.validation.clock') }}</mat-error>
+                      </mat-form-field>
+                      @if (index > 0) {
+                        <mat-form-field>
+                          <mat-label>{{ t('scheduling.dayFor', { name: stopName }) }}</mat-label>
+                          <mat-select formControlName="dayOffset">
+                            <mat-option [value]="0">{{ t('scheduling.sameDay') }}</mat-option>
+                            <mat-option [value]="1">{{ t('scheduling.nextDay') }}</mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      }
+                    </li>
+                  }
+                </ol>
+                <mat-slide-toggle formControlName="active">{{
+                  t('buses.active')
+                }}</mat-slide-toggle>
+              } @else if (route() && !busy() && !loadError()) {
+                <p role="status">{{ t('scheduling.tooFewStops') }}</p>
+              }
+            } @else {
+              @if (editing) {
+                @if (timetable(); as item) {
+                  <p>
+                    <strong>{{ t('scheduling.pick.schedules') }}</strong>
+                    <bdi>{{ item.label }}</bdi>
+                  </p>
+                }
+              } @else {
+                <app-scheduling-record-picker
+                  kind="schedules"
+                  [selected]="timetable()"
+                  (picked)="selectTimetable($event)"
+                />
+              }
+              @if (schedule(); as selected) {
+                <p>
+                  <bdi
+                    >{{ selected.routeCode }} · {{ selected.stopTimes[0].time }} –
+                    {{ selected.stopTimes[selected.stopTimes.length - 1].time }}</bdi
+                  >
+                  @if (selected.stopTimes[selected.stopTimes.length - 1].dayOffset) {
+                    · {{ t('scheduling.nextDay') }}
+                  }
+                  @if (!selected.active) {
+                    · {{ t('buses.inactive') }}
+                  }
+                </p>
+              }
+              <app-scheduling-record-picker
+                kind="buses"
+                [activeOnly]="true"
+                [selected]="bus()"
+                (picked)="bus.set($event)"
+              />
+              <mat-form-field class="date">
+                <mat-label>{{ t('scheduling.date') }}</mat-label>
+                <input
+                  matInput
+                  type="date"
+                  min="2000-01-01"
+                  max="9999-12-31"
+                  required
+                  [formControl]="date"
+                />
+                <mat-error>{{ t('scheduling.validation.invalidDate') }}</mat-error>
+              </mat-form-field>
+              <p>{{ t('scheduling.zone', { zone }) }}</p>
+            }
+          </fieldset>
+        }
+        <app-loading-overlay [active]="busy()" [label]="t('routing.loading')" />
+      </div>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button
+        id="scheduling-cancel"
+        mat-button
+        type="button"
+        mat-dialog-close
+        [disabled]="saving()"
+      >
+        {{ t('routing.cancel') }}
+      </button>
+      <button mat-flat-button type="submit" [disabled]="blocked()">
+        {{ t(deleting ? 'scheduling.' + data.resource + '.deleteAction' : 'routing.save') }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</ng-container>
