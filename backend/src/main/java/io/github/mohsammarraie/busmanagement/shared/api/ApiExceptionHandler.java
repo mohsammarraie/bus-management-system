@@ -2,6 +2,7 @@ package io.github.mohsammarraie.busmanagement.shared.api;
 
 import io.github.mohsammarraie.busmanagement.fleet.application.BusException;
 import io.github.mohsammarraie.busmanagement.routing.application.RoutingException;
+import io.github.mohsammarraie.busmanagement.scheduling.application.SchedulingException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
 import java.util.List;
@@ -50,6 +51,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail concurrentEdit(OptimisticLockingFailureException exception, HttpServletRequest request) {
         String resource = resource(request);
         return resource.equals("BUS") ? staleVersion() : routingVersion(resource);
+    }
+
+    @ExceptionHandler(SchedulingException.class)
+    ProblemDetail scheduling(SchedulingException exception) {
+        var reason = exception.reason();
+        return problem(reason.status, reason.name(), reason.detail);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

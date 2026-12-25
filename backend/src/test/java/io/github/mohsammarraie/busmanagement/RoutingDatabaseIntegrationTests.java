@@ -34,7 +34,7 @@ class RoutingDatabaseIntegrationTests {
                     .locations("classpath:db/migration").target("1").load().migrate();
             jdbc.update("INSERT INTO " + schema + ".buses (registration_number, capacity) VALUES ('UPGRADE-DEMO', 40)");
             Flyway upgrade = Flyway.configure().dataSource(source).defaultSchema(schema).schemas(schema)
-                    .locations("classpath:db/migration").load();
+                    .locations("classpath:db/migration").target("2").load();
             assertThat(upgrade.migrate().migrationsExecuted).isEqualTo(1);
             assertThat(upgrade.validateWithResult().validationSuccessful).isTrue();
             assertThat(upgrade.migrate().migrationsExecuted).isZero();
@@ -44,6 +44,20 @@ class RoutingDatabaseIntegrationTests {
             assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".routes", Integer.class)).isZero();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class))
                     .isEqualTo(2);
+            jdbc.update("INSERT INTO " + schema + ".stops (name_en) VALUES ('Upgrade station')");
+            jdbc.update("INSERT INTO " + schema + ".routes (code, source_en, destination_en) VALUES ('UPGRADE', 'From', 'To')");
+            jdbc.update("INSERT INTO " + schema + ".route_stops SELECT r.id, 0, s.id FROM "
+                    + schema + ".routes r CROSS JOIN " + schema + ".stops s");
+            Flyway schedulingUpgrade = Flyway.configure().dataSource(source).defaultSchema(schema).schemas(schema)
+                    .locations("classpath:db/migration").load();
+            assertThat(schedulingUpgrade.migrate().migrationsExecuted).isEqualTo(1);
+            assertThat(schedulingUpgrade.validateWithResult().validationSuccessful).isTrue();
+            assertThat(jdbc.queryForObject("SELECT name_en FROM " + schema + ".stops", String.class))
+                    .isEqualTo("Upgrade station");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".route_stops", Integer.class))
+                    .isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".schedules", Integer.class))
+                    .isZero();
         } finally {
             // Only the isolated schema in this disposable Testcontainers database is removed.
             jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
