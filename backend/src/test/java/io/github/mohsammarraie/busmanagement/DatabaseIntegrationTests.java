@@ -37,7 +37,7 @@ class DatabaseIntegrationTests {
     void migratesAnEmptyPostgresDatabaseAndRerunsWithoutChanges() {
         assertThat(jdbc.queryForObject("SELECT current_setting('server_version_num')::int", Integer.class))
                 .isBetween(180000, 189999);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
         assertThat(flyway.validateWithResult().validationSuccessful).isTrue();
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         assertThat(jdbc.queryForObject("""

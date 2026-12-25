@@ -2,7 +2,7 @@
 
 A modernization of a bus management application using Angular, Spring Boot and PostgreSQL.
 
-**Implemented:** ADMIN bus CRUD, server-side search/pagination, session authentication, passenger signup, English/German/Arabic, RTL and Light/Dark/System appearance. Routes, schedules, trips and live Leaflet tracking are planned; see the [roadmap](docs/next-steps.md).
+**Implemented:** ADMIN bus CRUD screen, routes/stops backend APIs, server-side search/pagination, session authentication, passenger signup, English/German/Arabic, RTL and Light/Dark/System appearance. Routes/stops screens, schedules, trips and live Leaflet tracking are planned; see the [roadmap](docs/next-steps.md).
 
 ## Stack
 
@@ -120,6 +120,7 @@ Backend tests require Docker and use temporary PostgreSQL containers. Frontend t
 
 - [Architecture](docs/architecture-and-roadmap.md), [roadmap](docs/next-steps.md) and [decisions](docs/decisions/0003-backend-managed-keycloak-login.md).
 - [Buses API and Angular screen](docs/buses-api.md).
+- [Routes and stops API](docs/routes-and-stops-api.md).
 - [Backend setup](docs/backend-starter.md), [frontend setup](docs/frontend-starter.md), [database setup and recovery](docs/database-setup.md).
 - [Authentication](docs/authentication-setup.md), [Keycloak theme](docs/keycloak-theme.md), [container stack](docs/container-stack.md).
 - CI: [backend](docs/backend-ci.md), [frontend](docs/frontend-ci.md), [containers](docs/container-ci.md).

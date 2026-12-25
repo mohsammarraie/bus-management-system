@@ -81,6 +81,8 @@ public class SecurityConfiguration {
                 .requestMatchers("/api/docs", "/api/swagger-ui/**", "/api/openapi", "/api/openapi/**", "/api/openapi.yaml")
                     .hasRole("ADMIN")
                 .requestMatchers("/api/v1/buses", "/api/v1/buses/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/routes", "/api/v1/routes/**", "/api/v1/stops", "/api/v1/stops/**")
+                    .hasRole("ADMIN")
                 .requestMatchers("/api/**", "/api").authenticated()
                 .anyRequest().denyAll())
             .csrf(csrf -> csrf.csrfTokenRepository(

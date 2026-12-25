@@ -28,7 +28,7 @@ class ApiDocumentationTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.openapi", startsWith("3.")))
                 .andExpect(jsonPath("$.info.title").value("Bus Management System API"))
                 .andExpect(jsonPath("$.servers[0].url").value("/"))
-                .andExpect(jsonPath("$.paths", aMapWithSize(4)))
+                .andExpect(jsonPath("$.paths", aMapWithSize(8)))
                 .andExpect(jsonPath("$.paths['/api/v1/buses'].get.operationId").value("listBuses"))
                 .andExpect(jsonPath("$.paths['/api/v1/buses'].post.responses['201']").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/buses'].post.responses['200']").doesNotExist())
@@ -48,6 +48,27 @@ class ApiDocumentationTests {
                 .andExpect(jsonPath("$.components.schemas.CreateBusRequest.properties.registrationNumber.pattern").doesNotExist())
                 .andExpect(jsonPath("$.components.schemas.CreateBusRequest.properties.registrationNumber.minLength").value(1))
                 .andExpect(jsonPath("$.components.schemas.ApiProblem.properties.fields").exists());
+    }
+
+    @Test
+    void adminGetsRoutesStopsAndTheirVersionedOrderingContract() throws Exception {
+        mvc.perform(get("/api/openapi").with(oidcLogin().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/v1/routes'].get.operationId").value("listRoutes"))
+                .andExpect(jsonPath("$.paths['/api/v1/stops'].get.operationId").value("listStops"))
+                .andExpect(jsonPath("$.paths['/api/v1/routes'].post.responses['201']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/stops'].post.responses['201']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/routes/{id}'].put.security[0].csrfHeader").isArray())
+                .andExpect(jsonPath("$.paths['/api/v1/stops/{id}'].get.security[0].sessionCookie").isArray())
+                .andExpect(jsonPath("$.paths['/api/v1/stops/{id}'].delete.responses['409'].description", containsString("STOP_IN_USE")))
+                .andExpect(jsonPath("$.paths['/api/v1/routes/{id}'].delete.responses['204'].content").doesNotExist())
+                .andExpect(jsonPath("$.components.schemas.CreateRouteRequest.required", hasItems("code", "source", "destination", "active", "stopIds")))
+                .andExpect(jsonPath("$.components.schemas.CreateRouteRequest.properties.stopIds.maxItems").value(100))
+                .andExpect(jsonPath("$.components.schemas.UpdateRouteRequest.required", hasItem("version")))
+                .andExpect(jsonPath("$.components.schemas.UpdateStopRequest.required", hasItem("version")))
+                .andExpect(jsonPath("$.components.schemas.LocalizedText.required", contains("en")))
+                .andExpect(jsonPath("$.components.schemas.LocalizedText.additionalProperties").value(false))
+                .andExpect(jsonPath("$.components.schemas.LocalizedText.properties.en.pattern").doesNotExist());
     }
 
     @Test

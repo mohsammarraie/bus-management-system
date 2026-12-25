@@ -1,6 +1,8 @@
 package io.github.mohsammarraie.busmanagement.shared.api;
 
 import io.github.mohsammarraie.busmanagement.fleet.application.BusException;
+import io.github.mohsammarraie.busmanagement.routing.application.RoutingException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
@@ -33,21 +35,38 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         };
     }
 
+    @ExceptionHandler(RoutingException.class)
+    ProblemDetail routing(RoutingException exception) {
+        return switch (exception.reason()) {
+            case STOP_NOT_FOUND -> problem(HttpStatus.NOT_FOUND, "STOP_NOT_FOUND", "The stop does not exist.");
+            case ROUTE_NOT_FOUND -> problem(HttpStatus.NOT_FOUND, "ROUTE_NOT_FOUND", "The route does not exist.");
+            case STOP_VERSION_CONFLICT -> routingVersion("STOP");
+            case ROUTE_VERSION_CONFLICT -> routingVersion("ROUTE");
+            case ROUTE_STOPS_INVALID -> invalidStops();
+        };
+    }
+
     @ExceptionHandler(OptimisticLockingFailureException.class)
-    ProblemDetail concurrentEdit(OptimisticLockingFailureException exception) {
-        return staleVersion();
+    ProblemDetail concurrentEdit(OptimisticLockingFailureException exception, HttpServletRequest request) {
+        String resource = resource(request);
+        return resource.equals("BUS") ? staleVersion() : routingVersion(resource);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    ProblemDetail constraint(DataIntegrityViolationException exception) {
+    ProblemDetail constraint(DataIntegrityViolationException exception, HttpServletRequest request) {
         for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
             if (cause instanceof ConstraintViolationException violation
                     && "uq_buses_registration_number".equals(violation.getConstraintName())) {
                 return problem(HttpStatus.CONFLICT, "BUS_REGISTRATION_CONFLICT",
                         "A bus with that registration number already exists.");
             }
+            if (cause instanceof ConstraintViolationException violation
+                    && "uq_routes_code".equals(violation.getConstraintName())) {
+                return problem(HttpStatus.CONFLICT, "ROUTE_CODE_CONFLICT", "A route with that code already exists.");
+            }
             if (cause instanceof SQLException sql && "23503".equals(sql.getSQLState())) {
-                return problem(HttpStatus.CONFLICT, "BUS_IN_USE", "The bus is referenced by another record.");
+                if (resource(request).equals("ROUTE") && !request.getMethod().equals("DELETE")) return invalidStops();
+                return problem(HttpStatus.CONFLICT, resource(request) + "_IN_USE", "The record is referenced by another record.");
             }
         }
         // Do not expose SQL, constraint details, rejected values or database credentials.
@@ -102,6 +121,24 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private ProblemDetail staleVersion() {
         return problem(HttpStatus.CONFLICT, "BUS_VERSION_CONFLICT", "The bus has changed. Reload it before trying again.");
+    }
+
+    private ProblemDetail routingVersion(String resource) {
+        return problem(HttpStatus.CONFLICT, resource + "_VERSION_CONFLICT", "The record has changed. Reload it before trying again.");
+    }
+
+    private ProblemDetail invalidStops() {
+        ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "ROUTE_STOPS_INVALID", "Select distinct existing stops in travel order.");
+        body.setProperty("fields", Map.of("stopIds", List.of("DISTINCT_EXISTING_STOPS")));
+        return body;
+    }
+
+    private String resource(HttpServletRequest request) {
+        String path = request.getServletPath();
+        if (path.isEmpty()) path = request.getRequestURI();
+        if (path.equals("/api/v1/routes") || path.startsWith("/api/v1/routes/")) return "ROUTE";
+        if (path.equals("/api/v1/stops") || path.startsWith("/api/v1/stops/")) return "STOP";
+        return "BUS";
     }
 
     private ProblemDetail problem(HttpStatus status, String code, String detail) {
