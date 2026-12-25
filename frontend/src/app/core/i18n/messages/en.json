@@ -14,7 +14,8 @@
     "trips": "Trips",
     "open": "Open navigation",
     "close": "Close navigation",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "stops": "Stops"
   },
   "language": {
     "label": "Language",
@@ -31,7 +32,7 @@
     "busesTitle": "Know your buses",
     "busesBody": "Keep bus details and passenger capacity organized in one place.",
     "routesTitle": "Connect the stops",
-    "routesBody": "Build clear routes and schedules for the trips ahead.",
+    "routesBody": "Manage routes and choose the order of their stops.",
     "tripsTitle": "Follow the trip",
     "tripsBody": "Share a bus’s location and help passengers plan their arrival.",
     "footer": "Designed for administrators, drivers and passengers."
@@ -186,5 +187,89 @@
     "actionsFor": "Actions for {{registration}}",
     "registrationShort": "Reg. no.",
     "seats": "Seats"
+  },
+  "routing": {
+    "code": "Route code",
+    "name": "Stop name",
+    "source": "Origin",
+    "destination": "Destination",
+    "sort": "Sort by {{field}}",
+    "loading": "Loading…",
+    "pagination": "Pagination",
+    "itemsPerPage": "Items per page",
+    "edit": "Edit",
+    "delete": "Delete",
+    "editRow": "Edit {{name}}",
+    "deleteRow": "Delete {{name}}",
+    "cancel": "Cancel",
+    "save": "Save",
+    "reload": "Reload latest details",
+    "deletePrompt": "Permanently delete this record?",
+    "orderedStops": "Stops in travel order",
+    "noOrderedStops": "No stops selected.",
+    "availableStops": "Available stops",
+    "stopLimit": "You can select up to 100 stops.",
+    "missingStop": "Stop {{id}} no longer exists",
+    "addStop": "Add {{name}} to route",
+    "stopSelected": "Selected",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "removeStop": "Remove {{name}}",
+    "addedStop": "Added {{name}}.",
+    "removedStop": "Removed {{name}}.",
+    "movedStop": "Moved {{name}} to position {{position}}.",
+    "pageOf": "Page {{page}} of {{total}}",
+    "languages": {
+      "en": "English",
+      "de": "German",
+      "ar": "Arabic"
+    },
+    "fields": {
+      "code": "Enter a code of up to 32 uppercase letters, digits or hyphens. Start with a letter or digit.",
+      "required": "This field is required.",
+      "tooLong": "Use at most 512 characters.",
+      "format": "Remove surrounding spaces and control characters."
+    },
+    "errors": {
+      "UNAVAILABLE": "We could not confirm the result. If you tried to save or delete, close the dialog and refresh the list before trying again.",
+      "INVALID_REQUEST": "The request was not accepted. Check the details and try again.",
+      "VALIDATION_FAILED": "Some fields are invalid. Review the details.",
+      "AUTHENTICATION_REQUIRED": "Your session has ended. Log in again to continue.",
+      "ACCESS_DENIED": "You do not have permission for this action.",
+      "STOP_NOT_FOUND": "This stop no longer exists.",
+      "ROUTE_NOT_FOUND": "This route no longer exists.",
+      "STOP_VERSION_CONFLICT": "This stop changed. Reload the latest details. This replaces unsaved changes.",
+      "ROUTE_VERSION_CONFLICT": "This route changed. Reload the latest details. This replaces unsaved changes.",
+      "ROUTE_CODE_CONFLICT": "This route code is already in use.",
+      "STOP_IN_USE": "This stop is used by a route. Remove its references or deactivate the stop.",
+      "ROUTE_IN_USE": "This route is in use. Deactivate it instead.",
+      "ROUTE_STOPS_INVALID": "Select distinct stops that still exist."
+    },
+    "routes": {
+      "add": "Add route",
+      "create": "Add route",
+      "edit": "Edit route",
+      "delete": "Delete route",
+      "search": "Search routes",
+      "empty": "No routes found.",
+      "saved": {
+        "create": "Route added.",
+        "edit": "Route updated.",
+        "delete": "Route deleted."
+      }
+    },
+    "stops": {
+      "add": "Add stop",
+      "create": "Add stop",
+      "edit": "Edit stop",
+      "delete": "Delete stop",
+      "search": "Search stops",
+      "empty": "No stops found.",
+      "saved": {
+        "create": "Stop added.",
+        "edit": "Stop updated.",
+        "delete": "Stop deleted."
+      }
+    }
   }
 }

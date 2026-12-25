@@ -62,4 +62,12 @@ Errors use the existing `application/problem+json` contract. Validation supplies
 
 `routing/api` owns HTTP DTOs/controllers, `application` authorization/transactions, `domain` entities/value rules, and `persistence` JPA queries. No generic CRUD superclass. Flyway V2 adds `stops`, `routes` and `route_stops`; V1 and existing buses remain unchanged. Database foreign keys, code uniqueness, bounded positions and a deferred route/stop uniqueness constraint protect integrity. Deferring the last constraint permits atomic position swaps.
 
-Run `./gradlew clean test bootJar` from `backend/`. Tests use disposable PostgreSQL containers and cover V1→V2 upgrade, constraints, security/CSRF, CRUD, search, ordering, rollback and concurrency. The Angular management screen, schedules, map geometry and legacy data import are separate tasks.
+Run `./gradlew clean test bootJar` from `backend/`. Tests use disposable PostgreSQL containers and cover V1→V2 upgrade, constraints, security/CSRF, CRUD, search, ordering, rollback and concurrency.
+
+## Angular management
+
+ADMIN screens at `/routes` and `/stops` use the same paginated Material table and editing dialog. Search applies on submit. The URL preserves search, filter, sort, page and the selected editor. Reloading an editor fetches saved values; drafts stay in the form. List reads cancel when the query changes. Writes refresh the list on success, and version conflicts require an explicit reload.
+
+Create reusable stops in **Stops**, then select and reorder them in the **Routes** editor. The stop picker searches all three languages and supports paging. Selected stops keep their positions while the picker query changes. Display names use the active language with English fallback. The page and dialogs use local signals and RxJS with the existing session and CSRF integration.
+
+With the local Compose database running and V2 applied, run `sh scripts/seed-demo-routing.sh` from the repository root to load three synthetic Riverton routes and eight stops. Reruns reuse exact English stop names and existing route codes. Renaming a sample stop allows the original name to be seeded again.

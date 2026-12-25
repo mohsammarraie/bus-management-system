@@ -11,14 +11,11 @@
 - Shared SCSS breakpoints aligned with Angular layout queries and a rem-based typography scale.
 - Opt-in synthetic buses; Docker images/Compose; independent backend, frontend and container CI.
 - Temporary AWS demo verified and cleaned up; reusable configuration and an [operator-run deployment guide](aws-deployment.md).
+- ADMIN [routes and stops API and Angular screens](routes-and-stops-api.md), with localized labels, ordered route stops, URL filters and version checks.
 
-## Current branch
+## Next step
 
-`feat/routes-stops-backend` adds [ADMIN route/stop APIs](routes-and-stops-api.md), localized names, atomic ordered stop references, Flyway V2 and PostgreSQL integration tests. Backend only; Angular management follows separately. Changes remain subject to developer review and hosted checks after publication.
-
-## Next: Angular routes and stops
-
-After reviewing and merging the backend, add ADMIN stop/route screens and an ordered-stop editor. Reuse bus screen patterns: URL-persisted queries, explicit search, version conflicts, localized notifications, mobile Material tables and accessibility checks. Support en/de/ar, RTL and English fallback for untranslated domain names. Keep this as a separate feature branch.
+Design schedules and assignments against the legacy use cases. Start with the backend contract and database model for reusable timetables, stop times, service dates and bus assignments. Define overlap and overnight rules before adding concurrent assignment checks and the schedule overview.
 
 Defer another deployment until the MVP is ready. Restore the deleted ECR repositories before publication, then follow the AWS guide one stage at a time with the developer running commands. Add bounded monitoring and rehearse backup/restore before retaining the MVP online. Automated EC2 CD remains later work. See [capacity and cost assumptions](deployment-learning-plan.md).
 
@@ -28,7 +25,7 @@ Defer another deployment until the MVP is ready. Restore the deleted ECR reposit
 
 Additional bus fields are out of scope for the current project. Keep registration number, passenger capacity and active/inactive status; focus on passenger trips and schedules.
 
-## Following features
+## Feature sequence
 
 1. Schedules, assignments and schedule overview, including database integrity and concurrent assignment checks.
 2. Trip lifecycle with driver assignment/ownership enforcement.

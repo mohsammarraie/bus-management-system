@@ -14,7 +14,8 @@
     "trips": "Fahrten",
     "open": "Navigation öffnen",
     "close": "Navigation schließen",
-    "skip": "Zum Inhalt springen"
+    "skip": "Zum Inhalt springen",
+    "stops": "Haltestellen"
   },
   "language": {
     "label": "Sprache",
@@ -31,7 +32,7 @@
     "busesTitle": "Die Busse im Blick",
     "busesBody": "Busdaten und Fahrgastkapazitäten übersichtlich verwalten.",
     "routesTitle": "Haltestellen verbinden",
-    "routesBody": "Klare Routen und Fahrpläne für kommende Fahrten gestalten.",
+    "routesBody": "Routen verwalten und die Reihenfolge ihrer Haltestellen festlegen.",
     "tripsTitle": "Die Fahrt verfolgen",
     "tripsBody": "Den Busstandort teilen und Fahrgästen die Planung erleichtern.",
     "footer": "Für Verwaltung, Fahrpersonal und Fahrgäste gestaltet."
@@ -186,5 +187,89 @@
     "actionsFor": "Aktionen für {{registration}}",
     "registrationShort": "Kennz.",
     "seats": "Plätze"
+  },
+  "routing": {
+    "code": "Routencode",
+    "name": "Haltestellenname",
+    "source": "Start",
+    "destination": "Ziel",
+    "sort": "Nach {{field}} sortieren",
+    "loading": "Wird geladen…",
+    "pagination": "Seitennavigation",
+    "itemsPerPage": "Einträge pro Seite",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "editRow": "{{name}} bearbeiten",
+    "deleteRow": "{{name}} löschen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "reload": "Aktuelle Daten laden",
+    "deletePrompt": "Diesen Eintrag endgültig löschen?",
+    "orderedStops": "Haltestellen in Fahrreihenfolge",
+    "noOrderedStops": "Keine Haltestellen ausgewählt.",
+    "availableStops": "Verfügbare Haltestellen",
+    "stopLimit": "Sie können bis zu 100 Haltestellen auswählen.",
+    "missingStop": "Haltestelle {{id}} existiert nicht mehr",
+    "addStop": "{{name}} zur Route hinzufügen",
+    "stopSelected": "Ausgewählt",
+    "moveUp": "{{name}} nach oben verschieben",
+    "moveDown": "{{name}} nach unten verschieben",
+    "removeStop": "{{name}} entfernen",
+    "addedStop": "{{name}} hinzugefügt.",
+    "removedStop": "{{name}} entfernt.",
+    "movedStop": "{{name}} auf Position {{position}} verschoben.",
+    "pageOf": "Seite {{page}} von {{total}}",
+    "languages": {
+      "en": "Englisch",
+      "de": "Deutsch",
+      "ar": "Arabisch"
+    },
+    "fields": {
+      "code": "Verwenden Sie bis zu 32 Großbuchstaben, Ziffern oder Bindestriche. Beginnen Sie mit einem Buchstaben oder einer Ziffer.",
+      "required": "Dieses Feld ist erforderlich.",
+      "tooLong": "Verwenden Sie höchstens 512 Zeichen.",
+      "format": "Entfernen Sie Leerzeichen am Rand und Steuerzeichen."
+    },
+    "errors": {
+      "UNAVAILABLE": "Das Ergebnis konnte nicht bestätigt werden. Schließen Sie nach einem Speicherversuch oder Löschversuch den Dialog und aktualisieren Sie die Liste.",
+      "INVALID_REQUEST": "Die Anfrage wurde abgelehnt. Prüfen Sie die Angaben und versuchen Sie es erneut.",
+      "VALIDATION_FAILED": "Einige Felder sind ungültig. Prüfen Sie die Angaben.",
+      "AUTHENTICATION_REQUIRED": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
+      "ACCESS_DENIED": "Sie sind für diese Aktion nicht berechtigt.",
+      "STOP_NOT_FOUND": "Diese Haltestelle existiert nicht mehr.",
+      "ROUTE_NOT_FOUND": "Diese Route existiert nicht mehr.",
+      "STOP_VERSION_CONFLICT": "Diese Haltestelle wurde geändert. Laden Sie die aktuellen Daten. Ungespeicherte Änderungen gehen dabei verloren.",
+      "ROUTE_VERSION_CONFLICT": "Diese Route wurde geändert. Laden Sie die aktuellen Daten. Ungespeicherte Änderungen gehen dabei verloren.",
+      "ROUTE_CODE_CONFLICT": "Dieser Routencode wird bereits verwendet.",
+      "STOP_IN_USE": "Diese Haltestelle wird in einer Route verwendet. Entfernen Sie die Zuordnung oder deaktivieren Sie die Haltestelle.",
+      "ROUTE_IN_USE": "Diese Route wird verwendet. Deaktivieren Sie sie stattdessen.",
+      "ROUTE_STOPS_INVALID": "Wählen Sie unterschiedliche Haltestellen aus, die noch existieren."
+    },
+    "routes": {
+      "add": "Route hinzufügen",
+      "create": "Route hinzufügen",
+      "edit": "Route bearbeiten",
+      "delete": "Route löschen",
+      "search": "Routen suchen",
+      "empty": "Keine Routen gefunden.",
+      "saved": {
+        "create": "Route hinzugefügt.",
+        "edit": "Route aktualisiert.",
+        "delete": "Route gelöscht."
+      }
+    },
+    "stops": {
+      "add": "Haltestelle hinzufügen",
+      "create": "Haltestelle hinzufügen",
+      "edit": "Haltestelle bearbeiten",
+      "delete": "Haltestelle löschen",
+      "search": "Haltestellen suchen",
+      "empty": "Keine Haltestellen gefunden.",
+      "saved": {
+        "create": "Haltestelle hinzugefügt.",
+        "edit": "Haltestelle aktualisiert.",
+        "delete": "Haltestelle gelöscht."
+      }
+    }
   }
 }
