@@ -26,7 +26,7 @@ public class OpenApiConfiguration {
     @Bean
     OpenAPI applicationApi() {
         return new OpenAPI().info(new Info().title("Bus Management System API").version("v1")
-                .description("Sign in through the normal application first. Bus, route and stop management and these documentation pages "
+                .description("Sign in through the normal application first. Management endpoints and these documentation pages "
                         + "require ADMIN. The browser sends its HttpOnly session cookie automatically; no Bearer token "
                         + "or Swagger Authorize entry is needed. GET /api/auth/csrf refreshes the readable XSRF-TOKEN "
                         + "cookie; Swagger UI copies it into X-XSRF-TOKEN for writes. The JSON token is masked for forms."))
@@ -75,6 +75,8 @@ public class OpenApiConfiguration {
                     case "/api/v1/buses", "/api/v1/buses/{id}" -> "BUS";
                     case "/api/v1/routes", "/api/v1/routes/{id}" -> "ROUTE";
                     case "/api/v1/stops", "/api/v1/stops/{id}" -> "STOP";
+                    case "/api/v1/schedules", "/api/v1/schedules/{id}" -> "SCHEDULE";
+                    case "/api/v1/schedule-assignments", "/api/v1/schedule-assignments/{id}" -> "ASSIGNMENT";
                     default -> null;
                 };
                 if (resource == null) return;
@@ -85,7 +87,11 @@ public class OpenApiConfiguration {
                             .addApiResponse("401", problem("AUTHENTICATION_REQUIRED"))
                             .addApiResponse("403", problem("ACCESS_DENIED; ADMIN and valid CSRF are required for writes"));
                     SecurityRequirement security = new SecurityRequirement().addList("sessionCookie");
-                    if (path.contains("{id}")) operation.getResponses().addApiResponse("404", problem(resource + "_NOT_FOUND"));
+                    boolean scheduleWrite = resource.equals("SCHEDULE") && method != PathItem.HttpMethod.GET;
+                    boolean assignmentWrite = resource.equals("ASSIGNMENT") && method != PathItem.HttpMethod.GET;
+                    if (path.contains("{id}") || scheduleWrite || assignmentWrite) {
+                        operation.getResponses().addApiResponse("404", problem("Requested record or referenced resource was not found"));
+                    }
                     if (method != PathItem.HttpMethod.GET) {
                         security.addList("csrfHeader");
                         String unique = resource.equals("BUS") ? "BUS_REGISTRATION_CONFLICT"
@@ -96,6 +102,9 @@ public class OpenApiConfiguration {
                             case DELETE -> resource + "_VERSION_CONFLICT or " + resource + "_IN_USE";
                             default -> null;
                         };
+                        if (scheduleWrite) conflicts = "SCHEDULE_VERSION_CONFLICT, SCHEDULE_IN_USE or ROUTE_INACTIVE";
+                        if (assignmentWrite) conflicts = "ASSIGNMENT_VERSION_CONFLICT, SCHEDULE_DATE_CONFLICT, "
+                                + "BUS_ASSIGNMENT_CONFLICT or inactive bus, route or schedule";
                         if (conflicts != null) operation.getResponses().addApiResponse("409", problem(conflicts));
                     }
                     operation.setSecurity(List.of(security));

@@ -1,0 +1,62 @@
+# Schedules and assignments API
+
+Admins manage reusable timetables at `/api/v1/schedules` and dated bus bookings at `/api/v1/schedule-assignments`. Use the existing application session and CSRF header. Both resources are available in [Swagger UI](../README.md#api-documentation--swagger--openapi).
+
+| Operation | Request | Result |
+|---|---|---|
+| List timetables | `GET /api/v1/schedules?routeId=12` | Timetables and ordered stop times |
+| List bookings | `GET /api/v1/schedule-assignments?serviceDate=2027-01-15&busId=7` | Schedule overview with route code, bus registration and reservation window |
+| Read | `GET /{id}` on either resource | Record and current version |
+| Create | `POST` to either collection | 201, record and relative `Location` |
+| Replace | `PUT /{id}` with the latest version | Updated record |
+| Delete | `DELETE /{id}?version=0` | 204 |
+
+List filters are optional. Both lists accept zero-based `page` (0–10000) and `size` (1–100, default 20), returning `content`, `page`, `size`, `totalElements` and `totalPages`. Assignments sort by service date, start instant and ID. A service-date filter selects bookings that begin on that local date.
+
+## Timetables
+
+Create a timetable using the route's complete stop order.
+
+```json
+{
+  "routeId": 12,
+  "active": true,
+  "stopTimes": [
+    { "stopId": 51, "time": "23:40", "dayOffset": 0 },
+    { "stopId": 52, "time": "00:20", "dayOffset": 1 }
+  ]
+}
+```
+
+- A timetable needs at least two stops. Times are strictly increasing in `HH:mm` format with day offsets 0 or 1. The first stop starts on day 0 and the full interval is less than 24 hours.
+- Saving captures the route code, stop order and localized names. A replacement of stop times uses the current route order. A status-only edit preserves the snapshot.
+- PUT accepts `active`, `stopTimes` and `version`. The route ID is fixed. With assignments present, only status can change. Create a separate timetable for a changed service. Existing assignments remain visible and continue reserving their bus until released.
+- A timetable with assignments cannot be deleted. Its route and stops also remain protected by foreign keys.
+
+## Bus bookings
+
+Create a booking with `{"scheduleId": 4, "busId": 7, "serviceDate": "2027-01-15"}`. PUT accepts `busId`, `serviceDate` and `version`. The timetable ID is fixed. A timetable can have one bus per service date. Each date is booked explicitly.
+
+Local times use `Asia/Amman`. The response includes that zone and UTC instants in `startsAt` and `endsAt`. Ambiguous or nonexistent local times are rejected. Service dates are limited to years 2000–9999.
+
+A bus cannot be booked into overlapping or touching intervals, including across midnight. For example, a Jan 15 service that ends at 00:20 on Jan 16 blocks a Jan 16 booking that starts at 00:20. Create and reassignment require an active timetable, route and target bus. Existing bookings can be released even when these records have been deactivated.
+
+## Optional demo data
+
+With the local stack running and V3 applied, run these from the repository root.
+
+```sh
+sh scripts/seed-demo-data.sh
+sh scripts/seed-demo-routing.sh
+sh scripts/seed-demo-scheduling.sh
+```
+
+The scheduling seed uses the active Riverton routes and demo buses to create morning, evening and overnight timetables, with bookings on January 15 and 16, 2027. It skips any matching timetable on rerun and skips bookings that conflict with an existing reservation. Sign in as an admin and use Swagger to browse `GET /api/v1/schedules` and `GET /api/v1/schedule-assignments?serviceDate=2027-01-15`.
+
+## Errors and persistence
+
+- **400** `INVALID_REQUEST`, `VALIDATION_FAILED`, `SCHEDULE_STOPS_INVALID`, `SCHEDULE_TIMES_INVALID`, `SERVICE_DATE_INVALID`.
+- **404** `SCHEDULE_NOT_FOUND`, `ASSIGNMENT_NOT_FOUND`, `ROUTE_NOT_FOUND`, `BUS_NOT_FOUND`.
+- **409** `SCHEDULE_VERSION_CONFLICT`, `ASSIGNMENT_VERSION_CONFLICT`, `SCHEDULE_IN_USE`, `SCHEDULE_DATE_CONFLICT`, `BUS_ASSIGNMENT_CONFLICT`, `SCHEDULE_INACTIVE`, `ROUTE_INACTIVE`, `BUS_INACTIVE`.
+
+Flyway V3 adds three tables. The service uses Spring JDBC for explicit row locks and booking-window queries. Writes lock the timetable first and lock affected buses in ascending ID order, then check conflicts under READ COMMITTED. Keeping these operations in one transaction means the next writer sees the committed booking before it can reserve the bus. The database enforces foreign keys and uniqueness per timetable and date. The overlap rule is enforced through the service, so booking writes should use the API.

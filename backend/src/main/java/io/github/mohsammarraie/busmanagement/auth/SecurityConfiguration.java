@@ -83,6 +83,8 @@ public class SecurityConfiguration {
                 .requestMatchers("/api/v1/buses", "/api/v1/buses/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/routes", "/api/v1/routes/**", "/api/v1/stops", "/api/v1/stops/**")
                     .hasRole("ADMIN")
+                .requestMatchers("/api/v1/schedules", "/api/v1/schedules/**",
+                        "/api/v1/schedule-assignments", "/api/v1/schedule-assignments/**").hasRole("ADMIN")
                 .requestMatchers("/api/**", "/api").authenticated()
                 .anyRequest().denyAll())
             .csrf(csrf -> csrf.csrfTokenRepository(

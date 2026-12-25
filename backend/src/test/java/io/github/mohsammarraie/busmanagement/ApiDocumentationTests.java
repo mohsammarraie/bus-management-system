@@ -28,7 +28,11 @@ class ApiDocumentationTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.openapi", startsWith("3.")))
                 .andExpect(jsonPath("$.info.title").value("Bus Management System API"))
                 .andExpect(jsonPath("$.servers[0].url").value("/"))
-                .andExpect(jsonPath("$.paths", aMapWithSize(8)))
+                .andExpect(jsonPath("$.paths", aMapWithSize(12)))
+                .andExpect(jsonPath("$.paths['/api/v1/schedules'].post.responses['201']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/schedule-assignments'].post.security[0].csrfHeader").isArray())
+                .andExpect(jsonPath("$.paths['/api/v1/schedule-assignments'].post.responses['409'].description",
+                        containsString("BUS_ASSIGNMENT_CONFLICT")))
                 .andExpect(jsonPath("$.paths['/api/v1/buses'].get.operationId").value("listBuses"))
                 .andExpect(jsonPath("$.paths['/api/v1/buses'].post.responses['201']").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/buses'].post.responses['200']").doesNotExist())

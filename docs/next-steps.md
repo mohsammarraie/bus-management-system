@@ -15,7 +15,7 @@
 
 ## Next step
 
-Design schedules and assignments against the legacy use cases. Start with the backend contract and database model for reusable timetables, stop times, service dates and bus assignments. Define overlap and overnight rules before adding concurrent assignment checks and the schedule overview.
+The [scheduling backend](scheduling-api.md) adds reusable timetables, dated bus bookings and a filterable assignment overview. After merging it, build the ADMIN Angular timetable editor and assignment overview. Include overnight offsets, localized stop names, and actionable messages for bus conflicts and stale edits.
 
 Defer another deployment until the MVP is ready. Restore the deleted ECR repositories before publication, then follow the AWS guide one stage at a time with the developer running commands. Add bounded monitoring and rehearse backup/restore before retaining the MVP online. Automated EC2 CD remains later work. See [capacity and cost assumptions](deployment-learning-plan.md).
 
