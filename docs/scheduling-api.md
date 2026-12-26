@@ -41,6 +41,22 @@ Local times use `Asia/Amman`. The response includes that zone and UTC instants i
 
 A bus cannot be booked into overlapping or touching intervals, including across midnight. For example, a Jan 15 service that ends at 00:20 on Jan 16 blocks a Jan 16 booking that starts at 00:20. Create and reassignment require an active timetable, route and target bus. Existing bookings can be released even when these records have been deactivated.
 
+## Driver assignment and trip lifecycle
+
+| Role | Request | Result |
+|---|---|---|
+| DRIVER | `PUT /api/v1/driver/profile` | Registers the signed-in account using its Keycloak subject. Repeat to refresh the display username. |
+| ADMIN | `GET /api/v1/drivers` | Paged directory of registered drivers |
+| ADMIN | `PUT /api/v1/schedule-assignments/{id}/driver` | Assign or clear using `{"driverId": 2, "version": 0}`. Send an explicit `null` driver ID to clear. |
+| DRIVER | `GET /api/v1/driver/assignments` and `GET .../{id}` | Own bookings, with optional `serviceDate` filter on the list. Detail adds earliest start and ordered timetable stops. |
+| DRIVER | `POST /api/v1/driver/assignments/{id}/trips` | Start or retrieve the booking's existing trip |
+| DRIVER | `GET /api/v1/driver/trips` and `GET .../{id}` | Own trips. Use `?status=IN_PROGRESS` to resume an ongoing trip across service dates. |
+| DRIVER | `POST /api/v1/driver/trips/{id}/complete` or `POST /api/v1/driver/trips/{id}/cancel` | End the active trip and return its final state |
+
+Starts open 30 minutes before departure and close at planned arrival, using the dated booking's UTC instants. The schedule, route and bus must be active at start. Each booking has one trip. Each bus and driver can have one trip in progress at a time. Once a trip exists, its booking and driver are fixed. Repeating the same action returns the existing result. A conflicting end action returns `TRIP_STATE_CONFLICT`.
+
+Driver endpoints return 404 for another driver's records. Mutations require the application session and CSRF header. Flyway V4 preserves existing bookings with no driver assigned. Keycloak subjects are scoped to this application's configured realm.
+
 ## Optional demo data
 
 With the local stack running and V3 applied, run these from the repository root.
@@ -53,6 +69,28 @@ sh scripts/seed-demo-scheduling.sh
 
 The scheduling seed uses the active Riverton routes and demo buses to create morning, evening and overnight timetables, with bookings on January 15 and 16, 2027. It skips any matching timetable on rerun and skips bookings that conflict with an existing reservation. Sign in as an admin and open **Schedules** or **Bus assignments**. Set the service date to January 15 or 16, 2027 to see that day's bookings.
 
+### Start a demo trip
+
+With the current local app running and the routing examples loaded, run:
+
+```sh
+python3 scripts/seed-demo-trip.py
+```
+
+Enter the local `DEMO_USER_PASSWORD` when prompted. For host development, pass `--url http://localhost:4200`. The seed registers `demo-driver` through Keycloak and books `DEMO-TRIP-BUS` on `DEMO-R1` for the current time. It prints the booking ID and the end of the start window. A rerun reuses an eligible unstarted booking and preserves existing trip history.
+
+Until the driver screen is added, send the printed POST with a `demo-driver` session and the `X-XSRF-TOKEN` header. From the browser console on the signed-in app, replace `123` with the printed booking ID:
+
+```js
+await fetch('/api/auth/csrf');
+const token = document.cookie.split('; ').find((value) => value.startsWith('XSRF-TOKEN='));
+const response = await fetch('/api/v1/driver/assignments/123/trips', {
+  method: 'POST',
+  headers: { 'X-XSRF-TOKEN': decodeURIComponent(token.slice('XSRF-TOKEN='.length)) },
+});
+console.log(response.status, await response.json());
+```
+
 ## Angular management
 
 Open **Schedules** (`/schedules`) in the admin navigation. The timetable editor takes the stop order from the selected route. Choose **Next day** for stops after midnight. An existing timetable opens with its saved stop snapshot. For an unassigned timetable, **Use current route stops** brings in the route's latest stop order.
@@ -62,7 +100,7 @@ Open **Bus assignments** (`/schedule-assignments`) to reserve, reassign or relea
 ## Errors and persistence
 
 - **400** `INVALID_REQUEST`, `VALIDATION_FAILED`, `SCHEDULE_STOPS_INVALID`, `SCHEDULE_TIMES_INVALID`, `SERVICE_DATE_INVALID`.
-- **404** `SCHEDULE_NOT_FOUND`, `ASSIGNMENT_NOT_FOUND`, `ROUTE_NOT_FOUND`, `BUS_NOT_FOUND`.
-- **409** `SCHEDULE_VERSION_CONFLICT`, `ASSIGNMENT_VERSION_CONFLICT`, `SCHEDULE_IN_USE`, `SCHEDULE_DATE_CONFLICT`, `BUS_ASSIGNMENT_CONFLICT`, `SCHEDULE_INACTIVE`, `ROUTE_INACTIVE`, `BUS_INACTIVE`.
+- **404** `SCHEDULE_NOT_FOUND`, `ASSIGNMENT_NOT_FOUND`, `ROUTE_NOT_FOUND`, `BUS_NOT_FOUND`, `DRIVER_NOT_FOUND`, `TRIP_NOT_FOUND`.
+- **409** `SCHEDULE_VERSION_CONFLICT`, `ASSIGNMENT_VERSION_CONFLICT`, `SCHEDULE_IN_USE`, `SCHEDULE_DATE_CONFLICT`, `BUS_ASSIGNMENT_CONFLICT`, `SCHEDULE_INACTIVE`, `ROUTE_INACTIVE`, `BUS_INACTIVE`, `ASSIGNMENT_IN_USE`, `TRIP_OUTSIDE_START_WINDOW`, `ACTIVE_TRIP_CONFLICT`, `TRIP_STATE_CONFLICT`.
 
 Flyway V3 adds three tables. The service uses Spring JDBC for explicit row locks and booking-window queries. Writes lock the timetable first and lock affected buses in ascending ID order, then check conflicts under READ COMMITTED. Keeping these operations in one transaction means the next writer sees the committed booking before it can reserve the bus. The database enforces foreign keys and uniqueness per timetable and date. The overlap rule is enforced through the service, so booking writes should use the API.

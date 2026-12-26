@@ -2,6 +2,7 @@ package io.github.mohsammarraie.busmanagement.scheduling.api;
 
 import io.github.mohsammarraie.busmanagement.scheduling.api.ScheduleModels.*;
 import io.github.mohsammarraie.busmanagement.scheduling.application.SchedulingService;
+import io.github.mohsammarraie.busmanagement.trips.api.TripModels.AssignDriver;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -51,6 +52,12 @@ public class ScheduleAssignmentController {
     @Operation(summary = "Reassign the bus or service date using the latest version")
     public Assignment update(@PathVariable @Positive long id, @Valid @RequestBody UpdateAssignment body) {
         return service.updateAssignment(id, body);
+    }
+
+    @PutMapping("/{id}/driver")
+    @Operation(summary = "Assign a registered driver or unassign using the latest version")
+    public Assignment assignDriver(@PathVariable @Positive long id, @Valid @RequestBody AssignDriver body) {
+        return service.assignDriver(id, body);
     }
 
     @DeleteMapping("/{id}")
