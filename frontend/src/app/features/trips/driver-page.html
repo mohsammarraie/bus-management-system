@@ -1,0 +1,111 @@
+<ng-container *transloco="let t">
+  <div class="heading">
+    <h1 id="page-title" tabindex="-1">{{ t('auth.pages.driver.title') }}</h1>
+    <button mat-stroked-button type="button" (click)="refresh()" [disabled]="loading()">
+      {{ t('buses.refresh') }}
+    </button>
+  </div>
+  <div class="content" [attr.aria-busy]="loading()">
+    @if (activeFailed()) {
+      <p class="error" role="alert">{{ t('trips.activeLoadFailed') }}</p>
+    } @else if (active(); as trip) {
+      <section class="active-trip" aria-labelledby="active-trip-title">
+        <h2 id="active-trip-title">{{ t('trips.activeTrip') }}</h2>
+        <p>
+          <bdi>{{ trip.routeCode }} · {{ trip.registrationNumber }}</bdi>
+        </p>
+        <a mat-flat-button [routerLink]="['/driver/trips', trip.id]">{{ t('trips.resume') }}</a>
+      </section>
+    }
+    <section aria-labelledby="bookings-title">
+      <h2 id="bookings-title">{{ t('trips.bookings') }}</h2>
+      <p class="zone">{{ t('scheduling.zone', { zone }) }}</p>
+      <form class="filters" (submit)="filter(date.value); $event.preventDefault()">
+        <mat-form-field>
+          <mat-label>{{ t('scheduling.date') }}</mat-label>
+          <input matInput type="date" min="2000-01-01" max="9999-12-31" [formControl]="date" />
+        </mat-form-field>
+        <div class="actions">
+          <button mat-flat-button type="submit">{{ t('buses.submitSearch') }}</button>
+          <button mat-button type="button" (click)="filter('')">
+            {{ t('buses.resetFilters') }}
+          </button>
+        </div>
+      </form>
+      @if (invalidDate()) {
+        <p class="error" role="alert">{{ t('scheduling.validation.invalidDate') }}</p>
+      }
+      @if (booksFailed()) {
+        <p class="error" role="alert">{{ t('trips.bookingsLoadFailed') }}</p>
+      }
+      @if (bookings(); as result) {
+        @if (result.content.length) {
+          <ul class="bookings">
+            @for (booking of result.content; track booking.id) {
+              <li>
+                <a
+                  mat-button
+                  [routerLink]="['/driver/bookings', booking.id]"
+                  [attr.aria-label]="
+                    t('trips.openBooking', {
+                      route: booking.routeCode,
+                      bus: booking.registrationNumber,
+                      time: formatInstant(booking.startsAt),
+                    })
+                  "
+                >
+                  <bdi>{{ booking.routeCode }} · {{ booking.registrationNumber }}</bdi>
+                </a>
+                <time [attr.datetime]="booking.startsAt">{{
+                  formatInstant(booking.startsAt)
+                }}</time>
+                @if (booking.tripStatus) {
+                  <span>{{ t('trips.status.' + booking.tripStatus) }}</span>
+                }
+              </li>
+            }
+          </ul>
+        } @else if (!loading()) {
+          <p role="status">{{ t('trips.noBookings') }}</p>
+        }
+        @if (result.totalPages > 1 || query().page > 0) {
+          <mat-paginator
+            [length]="result.totalElements"
+            [pageIndex]="query().page"
+            [pageSize]="query().size"
+            [pageSizeOptions]="[10, 20, 50, 100]"
+            [disabled]="loading()"
+            (page)="paginate($event)"
+            [attr.aria-label]="t('routing.pagination')"
+          />
+        }
+      }
+    </section>
+    @if (
+      !loading() &&
+      !booksFailed() &&
+      !active() &&
+      !query().serviceDate &&
+      !bookings()?.totalElements
+    ) {
+      <section aria-labelledby="driver-profile-title">
+        <h2 id="driver-profile-title">{{ t('trips.profile') }}</h2>
+        <p>{{ t('trips.profileHint') }}</p>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="register()"
+          [disabled]="registering() || registration() === 'saved'"
+        >
+          {{ t('trips.register') }}
+        </button>
+      </section>
+    }
+    @if (registration() === 'saved') {
+      <p role="status">{{ t('trips.profileSaved') }}</p>
+    } @else if (registration() === 'failed') {
+      <p class="error" role="alert">{{ t('trips.profileFailed') }}</p>
+    }
+  </div>
+  <app-loading-overlay [active]="loading() || registering()" [label]="t('routing.loading')" />
+</ng-container>

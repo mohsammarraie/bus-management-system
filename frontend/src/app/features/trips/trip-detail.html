@@ -1,0 +1,151 @@
+<ng-container *transloco="let t">
+  <a mat-button routerLink="/driver">{{ t('trips.back') }}</a>
+  <h1 #heading id="page-title" tabindex="-1">{{ t(title) }}</h1>
+  @if (loadFailure(); as error) {
+    <p class="error" role="alert">
+      {{ t(error === 'UNAVAILABLE' ? 'trips.detailLoadFailed' : 'scheduling.errors.' + error) }}
+    </p>
+    <button mat-stroked-button type="button" (click)="reload()">{{ t('buses.refresh') }}</button>
+  }
+  @if (writeFailure(); as error) {
+    <p class="error" role="alert">
+      {{ t(error === 'UNAVAILABLE' ? 'trips.writeUncertain' : 'scheduling.errors.' + error) }}
+    </p>
+    <button mat-stroked-button type="button" (click)="reload()">{{ t('routing.reload') }}</button>
+  }
+  @if (saved(); as action) {
+    <p class="feedback" role="status">{{ t('trips.saved.' + action) }}</p>
+  }
+  <div class="detail" [attr.aria-busy]="loading() || saving()">
+    <div [attr.inert]="loading() || saving() ? '' : null">
+      @if (detail(); as result) {
+        @let booking = result.booking;
+        @let trip = result.trip;
+        @let record = booking?.assignment ?? trip;
+        @if (record) {
+          <h2>
+            <bdi>{{ record.routeCode }} · {{ record.registrationNumber }}</bdi>
+          </h2>
+          <p>{{ t('scheduling.zone', { zone }) }}</p>
+        }
+        @if (booking) {
+          <dl>
+            <dt>{{ t('scheduling.starts') }}</dt>
+            <dd>
+              <time [attr.datetime]="booking.assignment.startsAt">{{
+                formatInstant(booking.assignment.startsAt)
+              }}</time>
+            </dd>
+            <dt>{{ t('scheduling.ends') }}</dt>
+            <dd>
+              <time [attr.datetime]="booking.assignment.endsAt">{{
+                formatInstant(booking.assignment.endsAt)
+              }}</time>
+            </dd>
+          </dl>
+          @if (booking.assignment.tripId; as tripId) {
+            @if (booking.assignment.tripStatus; as status) {
+              <p>{{ t('trips.status.' + status) }}</p>
+            }
+            <a mat-flat-button [routerLink]="['/driver/trips', tripId]">
+              {{
+                t(
+                  booking.assignment.tripStatus === 'IN_PROGRESS'
+                    ? 'trips.resume'
+                    : 'trips.viewTrip'
+                )
+              }}
+            </a>
+          } @else {
+            <p>
+              {{
+                t('trips.startWindow', {
+                  from: formatInstant(booking.earliestStart),
+                  until: formatInstant(booking.assignment.endsAt),
+                })
+              }}
+            </p>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="!canStart() || loading() || saving() || !!writeFailure()"
+              (click)="transition('start')"
+            >
+              {{ t('trips.actions.start') }}
+            </button>
+          }
+          <h2>{{ t('trips.stops') }}</h2>
+          <ol class="stop-times">
+            @for (stop of booking.stopTimes; track stop.stopId) {
+              <li>
+                <bdi>{{ stopName(stop.name, language.language()) }}</bdi>
+                <time [attr.datetime]="stop.time">{{ formatClock(stop.time) }}</time>
+                @if (stop.dayOffset) {
+                  <span>{{ t('scheduling.nextDay') }}</span>
+                }
+              </li>
+            }
+          </ol>
+        }
+        @if (trip) {
+          <dl>
+            <dt>{{ t('trips.tripStatus') }}</dt>
+            <dd>{{ t('trips.status.' + trip.status) }}</dd>
+            <dt>{{ t('trips.startedAt') }}</dt>
+            <dd>
+              <time [attr.datetime]="trip.startedAt">{{ formatInstant(trip.startedAt) }}</time>
+            </dd>
+            @if (trip.endedAt; as end) {
+              <dt>{{ t('trips.endedAt') }}</dt>
+              <dd>
+                <time [attr.datetime]="end">{{ formatInstant(end) }}</time>
+              </dd>
+            }
+          </dl>
+          @if (trip.status === 'IN_PROGRESS') {
+            @if (pending(); as action) {
+              <section aria-labelledby="confirm-title">
+                <h2 #confirmHeading id="confirm-title" tabindex="-1">
+                  {{ t('trips.confirm.' + action) }}
+                </h2>
+                <div class="actions">
+                  <button mat-button type="button" (click)="keepTrip()">
+                    {{ t('trips.keepTrip') }}
+                  </button>
+                  <button mat-flat-button type="button" (click)="transition(action)">
+                    {{ t('trips.actions.' + action) }}
+                  </button>
+                </div>
+              </section>
+            } @else {
+              <div class="actions">
+                <button
+                  mat-flat-button
+                  type="button"
+                  [disabled]="saving() || !!writeFailure()"
+                  (click)="confirm('complete')"
+                >
+                  {{ t('trips.actions.complete') }}
+                </button>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="saving() || !!writeFailure()"
+                  (click)="confirm('cancel')"
+                >
+                  {{ t('trips.actions.cancel') }}
+                </button>
+              </div>
+            }
+          }
+          <p>
+            <a mat-button [routerLink]="['/driver/bookings', trip.assignmentId]">{{
+              t('trips.viewBooking')
+            }}</a>
+          </p>
+        }
+      }
+    </div>
+    <app-loading-overlay [active]="loading() || saving()" [label]="t('routing.loading')" />
+  </div>
+</ng-container>

@@ -41,6 +41,10 @@ const booking: Assignment = {
   serviceDate: '2027-01-15',
   startsAt: '2027-01-15T20:40:00Z',
   endsAt: '2027-01-15T21:25:00Z',
+  driverId: null,
+  driverUsername: null,
+  tripId: null,
+  tripStatus: null,
 };
 
 async function mockApi(page: Page, role = 'ADMIN') {

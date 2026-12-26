@@ -15,7 +15,7 @@
     </button>
   </div>
   @if (browsing()) {
-    @if (kind() !== 'schedules') {
+    @if (kind() === 'routes' || kind() === 'buses') {
       <div class="search">
         <mat-form-field>
           <mat-label>{{ t('scheduling.search.' + kind()) }}</mat-label>

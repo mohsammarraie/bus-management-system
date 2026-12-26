@@ -281,7 +281,11 @@ export class SchedulingPage implements OnDestroy {
         if (saved) {
           this.refresh();
           this.toast = this.snackBar.open(
-            this.translations.translate('scheduling.' + this.resource + '.saved.' + mode),
+            this.translations.translate(
+              mode === 'driver'
+                ? 'trips.driverSaved'
+                : 'scheduling.' + this.resource + '.saved.' + mode,
+            ),
             undefined,
             { duration: 6000, politeness: 'polite', direction: this.language.direction() },
           );

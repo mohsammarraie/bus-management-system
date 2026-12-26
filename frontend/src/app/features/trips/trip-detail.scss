@@ -1,0 +1,44 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.detail {
+  min-block-size: 100px;
+  position: relative;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.stop-times {
+  padding-inline-start: 24px;
+}
+.stop-times li {
+  display: list-item;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--app-color-border);
+}
+.stop-times time {
+  margin-inline: 8px;
+}
+dt {
+  font-weight: 600;
+}
+dd {
+  margin-inline-start: 0;
+  margin-block-end: 8px;
+}
+.error {
+  color: var(--mat-sys-error);
+}
+.feedback {
+  padding: 8px 12px;
+  background: var(--app-color-soft);
+  color: var(--app-color-on-soft);
+  border-radius: 8px;
+}
+bdi {
+  overflow-wrap: anywhere;
+}

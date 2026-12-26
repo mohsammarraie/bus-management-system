@@ -1,6 +1,6 @@
 # Authentication foundation: setup and API
 
-See [ADR 0003](decisions/0003-backend-managed-keycloak-login.md) for the decision, browser-managed token comparison and limitations. The identity/backend foundation and Angular account integration are implemented. Keycloak login/registration styling is implemented; business screens and ownership rules follow next.
+See [ADR 0003](decisions/0003-backend-managed-keycloak-login.md) for the decision, browser-managed token comparison and limitations.
 
 ## Local startup
 
@@ -28,7 +28,7 @@ In the full stack, Keycloak, its management health port and Spring Boot are not 
 
 For Angular integration, obtain fresh CSRF state before unsafe requests and again after login/logout. Angular uses its normal same-origin HTTP/XSRF support. Logout is a browser-navigation flow; the frontend slice must handle it as such instead of assuming a JSON response. Public authorization starts at /api/oauth2/authorization/keycloak; callback is /api/login/oauth2/code/keycloak. State, nonce and S256 PKCE are managed by Spring. There is no POST username/password endpoint, user HTTP Basic login, password grant or keycloak-js dependency. Missing authentication returns 401/AUTHENTICATION_REQUIRED; rejected role/CSRF returns 403/ACCESS_DENIED. Fixed success/failure destinations avoid user-controlled redirect targets.
 
-Application ADMIN has access to /api/admin/**; DRIVER or ADMIN to /api/driver/**. Other API routes require authentication. These are security boundaries, not newly implemented trip/CRUD endpoints. Each future business controller/service must specify roles and ownership rules. A driver role alone must never grant access to another driver's trip. Keycloak ADMIN server privileges are never inferred from application role names.
+Application ADMIN and DRIVER roles protect their respective business endpoints. Driver bookings and trips also enforce ownership. Keycloak administration privileges are separate from application roles.
 
 ## Angular account integration
 
@@ -39,9 +39,9 @@ The header provides Log in / Sign up for visitors and an account link / Log out 
 | /overview, /preferences | Public |
 | /account | Any authenticated account |
 | /administration | ADMIN |
-| /driver | ADMIN or DRIVER |
+| /driver and its booking and trip details | DRIVER |
 
-The account page displays the username and roles. Administration/driver pages explicitly describe upcoming tools; they add no business APIs. Role-specific sidebar links are hidden when unavailable, and functional guards recheck /api/auth/me before allowing a protected route, including direct URLs and reloads. These are UI controls: Spring's API role checks remain the security boundary, and future trip services must also check ownership/assignment.
+The account page displays the username and roles. Role-specific sidebar links are hidden when unavailable, and functional guards recheck /api/auth/me before protected navigation. Spring enforces roles and record ownership for the [driver workspace](scheduling-api.md#driver-assignment-and-trip-lifecycle).
 
 ### State, failures and CSRF
 

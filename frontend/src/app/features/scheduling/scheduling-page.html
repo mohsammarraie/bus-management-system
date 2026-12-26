@@ -75,6 +75,16 @@
               <span class="detail"
                 ><bdi>{{ booking.registrationNumber }}</bdi></span
               >
+              <span class="detail">
+                @if (booking.driverUsername) {
+                  {{ t('scheduling.pick.drivers') }} <bdi>{{ booking.driverUsername }}</bdi>
+                } @else {
+                  {{ t('trips.unassigned') }}
+                }
+              </span>
+              @if (booking.tripStatus) {
+                <span class="detail">{{ t('trips.status.' + booking.tripStatus) }}</span>
+              }
             }
           </td>
         </ng-container>
@@ -122,19 +132,52 @@
                 <app-icon name="more" />
               </button>
               <mat-menu #actions="matMenu">
-                <button mat-menu-item type="button" (click)="open('edit', $event, row, trigger)">
+                @if (getAssignment(row); as booking) {
+                  <button
+                    mat-menu-item
+                    type="button"
+                    [disabled]="!!booking.tripId"
+                    (click)="open('driver', $event, row, trigger)"
+                  >
+                    {{ t('trips.assignDriver') }}
+                  </button>
+                }
+                <button
+                  mat-menu-item
+                  type="button"
+                  [disabled]="!!getAssignment(row)?.tripId"
+                  (click)="open('edit', $event, row, trigger)"
+                >
                   {{ t('routing.edit') }}
                 </button>
-                <button mat-menu-item type="button" (click)="open('delete', $event, row, trigger)">
+                <button
+                  mat-menu-item
+                  type="button"
+                  [disabled]="!!getAssignment(row)?.tripId"
+                  (click)="open('delete', $event, row, trigger)"
+                >
                   {{ t('scheduling.' + resource + '.deleteAction') }}
                 </button>
               </mat-menu>
             } @else {
               <div class="row-actions">
+                @if (getAssignment(row); as booking) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [disabled]="!!booking.tripId"
+                    (click)="open('driver', $event, row)"
+                    [attr.aria-label]="t('trips.assignDriverFor', { name })"
+                    [matTooltip]="t('trips.assignDriver')"
+                  >
+                    <app-icon name="person" />
+                  </button>
+                }
                 <button
                   mat-icon-button
                   type="button"
                   (click)="open('edit', $event, row)"
+                  [disabled]="!!getAssignment(row)?.tripId"
                   [attr.aria-label]="t('routing.editRow', { name })"
                   [matTooltip]="t('routing.edit')"
                 >
@@ -144,6 +187,7 @@
                   mat-icon-button
                   type="button"
                   (click)="open('delete', $event, row)"
+                  [disabled]="!!getAssignment(row)?.tripId"
                   [attr.aria-label]="t('routing.deleteRow', { name })"
                   [matTooltip]="t('scheduling.' + resource + '.deleteAction')"
                 >

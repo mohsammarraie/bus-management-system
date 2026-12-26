@@ -18,7 +18,32 @@
         @if (inputError(); as code) {
           <p role="alert" class="error">{{ t('scheduling.validation.' + code) }}</p>
         }
-        @if (deleting) {
+        @if (assigningDriver) {
+          @if (assignment(); as booking) {
+            <p>
+              <bdi>{{ booking.routeCode }} · {{ booking.registrationNumber }}</bdi>
+            </p>
+            @if (booking.tripId) {
+              <p role="status">{{ t('scheduling.errors.ASSIGNMENT_IN_USE') }}</p>
+            } @else {
+              <fieldset [attr.inert]="busy() ? '' : null">
+                <legend class="sr-only">{{ t(title) }}</legend>
+                <app-scheduling-record-picker
+                  kind="drivers"
+                  [selected]="driver()"
+                  (picked)="driver.set($event)"
+                />
+                @if (driver()) {
+                  <button mat-button type="button" (click)="driver.set(null)">
+                    {{ t('trips.clearDriver') }}
+                  </button>
+                } @else {
+                  <p>{{ t('trips.unassigned') }}</p>
+                }
+              </fieldset>
+            }
+          }
+        } @else if (deleting) {
           @if (record(); as row) {
             <p>
               {{ t('scheduling.' + data.resource + '.confirm') }}

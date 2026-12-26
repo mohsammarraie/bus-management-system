@@ -79,23 +79,15 @@ python3 scripts/seed-demo-trip.py
 
 Enter the local `DEMO_USER_PASSWORD` when prompted. For host development, pass `--url http://localhost:4200`. The seed registers `demo-driver` through Keycloak and books `DEMO-TRIP-BUS` on `DEMO-R1` for the current time. It prints the booking ID and the end of the start window. A rerun reuses an eligible unstarted booking and preserves existing trip history.
 
-Until the driver screen is added, send the printed POST with a `demo-driver` session and the `X-XSRF-TOKEN` header. From the browser console on the signed-in app, replace `123` with the printed booking ID:
-
-```js
-await fetch('/api/auth/csrf');
-const token = document.cookie.split('; ').find((value) => value.startsWith('XSRF-TOKEN='));
-const response = await fetch('/api/v1/driver/assignments/123/trips', {
-  method: 'POST',
-  headers: { 'X-XSRF-TOKEN': decodeURIComponent(token.slice('XSRF-TOKEN='.length)) },
-});
-console.log(response.status, await response.json());
-```
+Sign in as `demo-driver`, open **Driver workspace**, select the booking and choose **Start trip**.
 
 ## Angular management
 
 Open **Schedules** (`/schedules`) in the admin navigation. The timetable editor takes the stop order from the selected route. Choose **Next day** for stops after midnight. An existing timetable opens with its saved stop snapshot. For an unassigned timetable, **Use current route stops** brings in the route's latest stop order.
 
 Open **Bus assignments** (`/schedule-assignments`) to reserve, reassign or release a bus. The overview shows the service date and both ends of the booking window in `Asia/Amman`. Select **Search** to apply route, bus or service-date filters. The applied filters and pagination persist in the URL. Booking conflicts preserve the draft. Reloading after a stale edit replaces the draft with the latest saved values.
+
+Use **Assign driver** on a booking to select a registered driver or clear the current assignment. Drivers can register their profile in **Driver workspace** (`/driver`), open their bookings and view timetable stops. **Resume trip** restores the active trip independently of the booking date filter. Complete and cancel require confirmation. If a write result is uncertain, reload the latest state before retrying.
 
 ## Errors and persistence
 

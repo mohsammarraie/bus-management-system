@@ -4,6 +4,7 @@ import { map, mergeMap, from, toArray, timeout } from 'rxjs';
 import { Bus, BusPage } from '../buses/buses.models';
 import { RoutingApi } from '../routing/routing.api';
 import { BusRoute } from '../routing/routing.models';
+import { TripApi } from '../trips/trip.api';
 import {
   Assignment,
   Choice,
@@ -24,6 +25,7 @@ type AssignmentDraft = Pick<Assignment, 'serviceDate' | 'busId'> & { scheduleId?
 export class SchedulingApi {
   private readonly http = inject(HttpClient);
   private readonly routing = inject(RoutingApi);
+  private readonly trips = inject(TripApi);
 
   list<T extends SchedulingRecord = SchedulingRecord>(resource: Resource, query: ListQuery) {
     let params = new HttpParams().set('page', query.page).set('size', query.size);
@@ -65,6 +67,13 @@ export class SchedulingApi {
   choices(kind: PickerKind, page: number, q: string, activeOnly: boolean) {
     const size = 10;
     const active = activeOnly ? 'true' : 'all';
+    if (kind === 'drivers')
+      return this.trips.drivers(page, size).pipe(
+        map((result) => ({
+          ...result,
+          content: result.content.map((driver) => ({ id: driver.id, label: driver.username })),
+        })),
+      );
     if (kind === 'routes')
       return this.routing
         .list<BusRoute>('routes', { page, size, sort: 'code', direction: 'asc', q, active })
@@ -98,7 +107,7 @@ export class SchedulingApi {
     );
   }
 
-  choice(kind: PickerKind, id: number) {
+  choice(kind: Exclude<PickerKind, 'drivers'>, id: number) {
     if (kind === 'schedules')
       return this.http.get<Schedule>('/api/v1/schedules/' + id).pipe(
         timeout(10000),

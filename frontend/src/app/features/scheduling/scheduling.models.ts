@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ParamMap } from '@angular/router';
 import { LocalizedName } from '../routing/routing.models';
+import type { TripStatus } from '../trips/trip.models';
 
 export type Resource = 'schedules' | 'schedule-assignments';
 export interface Page<T> {
@@ -39,6 +40,10 @@ export interface Assignment {
   startsAt: string;
   endsAt: string;
   timeZone: string;
+  driverId: number | null;
+  driverUsername: string | null;
+  tripId: number | null;
+  tripStatus: TripStatus | null;
 }
 export type SchedulingRecord = Schedule | Assignment;
 export interface ListQuery {
@@ -51,7 +56,7 @@ export interface Choice {
   id: number;
   label: string;
 }
-export type PickerKind = 'routes' | 'buses' | 'schedules';
+export type PickerKind = 'routes' | 'buses' | 'schedules' | 'drivers';
 export const SERVICE_ZONE = 'Asia/Amman';
 export const clockPattern = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
 
@@ -102,6 +107,12 @@ const errors = [
   'SCHEDULE_INACTIVE',
   'ROUTE_INACTIVE',
   'BUS_INACTIVE',
+  'DRIVER_NOT_FOUND',
+  'ASSIGNMENT_IN_USE',
+  'TRIP_NOT_FOUND',
+  'TRIP_OUTSIDE_START_WINDOW',
+  'ACTIVE_TRIP_CONFLICT',
+  'TRIP_STATE_CONFLICT',
 ] as const;
 export type SchedulingError = (typeof errors)[number] | 'UNAVAILABLE';
 export function schedulingError(error: unknown): SchedulingError {

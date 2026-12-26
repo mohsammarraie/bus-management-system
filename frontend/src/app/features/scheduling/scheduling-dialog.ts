@@ -26,6 +26,7 @@ import { finalize, map, Observable, switchMap } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
 import { LoadingOverlay } from '../../shared/loading-overlay';
 import { localizedName } from '../routing/routing.models';
+import { TripApi } from '../trips/trip.api';
 import { RecordPicker } from './record-picker';
 import { SchedulingApi } from './scheduling.api';
 import {
@@ -44,7 +45,7 @@ import {
 
 export interface SchedulingDialogData {
   resource: Resource;
-  mode: 'create' | 'edit' | 'delete';
+  mode: 'create' | 'edit' | 'delete' | 'driver';
   row?: SchedulingRecord;
 }
 
@@ -75,6 +76,7 @@ type TimeForm = FormGroup<{
 export class SchedulingDialog {
   private readonly ref = inject<MatDialogRef<SchedulingDialog, boolean>>(MatDialogRef);
   private readonly api = inject(SchedulingApi);
+  private readonly trips = inject(TripApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly data = inject<SchedulingDialogData>(MAT_DIALOG_DATA);
@@ -83,10 +85,14 @@ export class SchedulingDialog {
   protected readonly scheduleMode = this.data.resource === 'schedules';
   protected readonly editing = this.data.mode === 'edit';
   protected readonly deleting = this.data.mode === 'delete';
-  protected readonly title = 'scheduling.' + this.data.resource + '.' + this.data.mode;
+  protected readonly assigningDriver = this.data.mode === 'driver';
+  protected readonly title = this.assigningDriver
+    ? 'trips.assignDriver'
+    : 'scheduling.' + this.data.resource + '.' + this.data.mode;
   protected readonly record = signal(this.data.row ?? null);
   protected readonly route = signal<Choice | null>(null);
   protected readonly bus = signal<Choice | null>(null);
+  protected readonly driver = signal<Choice | null>(null);
   protected readonly timetable = signal<Choice | null>(null);
   protected readonly schedule = signal<Schedule | null>(null);
   protected readonly stops = signal<ScheduledStop[]>([]);
@@ -102,11 +108,13 @@ export class SchedulingDialog {
     () =>
       this.busy() ||
       !!this.loadError() ||
+      (this.assigningDriver && (!this.record() || !!this.assignment()?.tripId)) ||
       this.conflict() ||
       [
         'UNAVAILABLE',
         'SCHEDULE_NOT_FOUND',
         'ASSIGNMENT_NOT_FOUND',
+        'ASSIGNMENT_IN_USE',
         'AUTHENTICATION_REQUIRED',
         'ACCESS_DENIED',
       ].includes(this.error() ?? ''),
@@ -122,8 +130,13 @@ export class SchedulingDialog {
   ]);
 
   constructor() {
-    if (this.editing) this.reload();
+    if (this.editing || this.assigningDriver) this.reload();
   }
+
+  protected readonly assignment = computed(() => {
+    const record = this.record();
+    return record && 'registrationNumber' in record ? record : null;
+  });
 
   protected reload(): void {
     const id = this.record()?.id;
@@ -133,6 +146,14 @@ export class SchedulingDialog {
     this.load(this.api.get(this.data.resource, id), (record) => {
       this.record.set(record);
       if (this.deleting) return;
+      if (this.assigningDriver && 'registrationNumber' in record) {
+        this.driver.set(
+          record.driverId !== null
+            ? { id: record.driverId, label: record.driverUsername ?? '' }
+            : null,
+        );
+        return;
+      }
       if ('stopTimes' in record) {
         this.route.set({ id: record.routeId, label: record.routeCode });
         this.timetableForm.controls.active.reset(record.active);
@@ -184,7 +205,7 @@ export class SchedulingDialog {
   protected retryLoad(): void {
     const route = this.route();
     const timetable = this.timetable();
-    if (this.editing || this.deleting) this.reload();
+    if (this.editing || this.deleting || this.assigningDriver) this.reload();
     else if (this.scheduleMode && route) this.selectRoute(route);
     else if (timetable) this.selectTimetable(timetable);
   }
@@ -224,6 +245,11 @@ export class SchedulingDialog {
     if (this.blocked()) return;
     this.inputError.set(null);
     const record = this.record();
+    const assignment = this.assignment();
+    if (this.assigningDriver && assignment) {
+      this.write(this.trips.assignDriver(assignment, this.driver()?.id ?? null));
+      return;
+    }
     if (this.deleting && record) {
       this.write(this.api.delete(this.data.resource, record));
       return;
