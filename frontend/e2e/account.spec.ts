@@ -9,6 +9,9 @@ async function account(page: Page, roles: string[], username = 'demo-user') {
   await page.route('**/api/auth/csrf', (route) =>
     route.fulfill({ json: { headerName: 'X-XSRF-TOKEN', token: 'masked-form-token' } }),
   );
+  await page.route('**/api/v1/driver/**', (route) =>
+    route.fulfill({ json: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 } }),
+  );
 }
 async function navigation(page: Page) {
   const menu = page.getByRole('button', { name: 'Open navigation', exact: true });
@@ -50,12 +53,12 @@ for (const role of ['PASSENGER', 'DRIVER', 'ADMIN']) {
       role === 'ADMIN' ? 1 : 0,
     );
     await expect(nav.getByRole('link', { name: 'Driver workspace', exact: true })).toHaveCount(
-      role === 'PASSENGER' ? 0 : 1,
+      role === 'DRIVER' ? 1 : 0,
     );
     await page.goto('/administration');
     await expect(page).toHaveURL(role === 'ADMIN' ? /\/administration$/ : /\/overview$/);
     await page.goto('/driver');
-    await expect(page).toHaveURL(role === 'PASSENGER' ? /\/overview$/ : /\/driver$/);
+    await expect(page).toHaveURL(role === 'DRIVER' ? /\/driver$/ : /\/overview$/);
   });
 }
 

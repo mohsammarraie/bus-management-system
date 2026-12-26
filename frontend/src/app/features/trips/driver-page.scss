@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  position: relative;
+  min-inline-size: 0;
+}
+.heading,
+.filters,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.heading {
+  justify-content: space-between;
+}
+.heading h1 {
+  margin: 0;
+}
+.content {
+  min-block-size: 160px;
+}
+.active-trip {
+  margin-block: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--app-color-soft);
+  color: var(--app-color-on-soft);
+}
+.active-trip h2 {
+  margin-block-start: 0;
+}
+.bookings {
+  list-style: none;
+  padding: 0;
+}
+.bookings li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--app-color-border);
+}
+.bookings a {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.zone {
+  color: var(--app-color-muted);
+}
+.error {
+  color: var(--mat-sys-error);
+}
+bdi {
+  overflow-wrap: anywhere;
+}

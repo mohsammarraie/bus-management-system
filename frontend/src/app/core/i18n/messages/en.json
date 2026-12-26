@@ -92,8 +92,7 @@
         "body": "Manage buses here. Route and schedule tools will follow."
       },
       "driver": {
-        "title": "Driver workspace",
-        "body": "Administrator and driver access is ready. Trip tools are coming soon."
+        "title": "Driver workspace"
       }
     }
   },
@@ -293,12 +292,14 @@
     "pick": {
       "routes": "Route",
       "buses": "Bus",
-      "schedules": "Timetable"
+      "schedules": "Timetable",
+      "drivers": "Driver"
     },
     "choose": {
       "routes": "Choose route",
       "buses": "Choose bus",
-      "schedules": "Choose timetable"
+      "schedules": "Choose timetable",
+      "drivers": "Choose driver"
     },
     "search": {
       "routes": "Search routes",
@@ -358,7 +359,64 @@
       "VALIDATION_FAILED": "Some fields are invalid. Review the details.",
       "AUTHENTICATION_REQUIRED": "Your session has ended. Log in again to continue.",
       "ACCESS_DENIED": "You do not have permission for this action.",
-      "ROUTE_NOT_FOUND": "This route no longer exists."
+      "ROUTE_NOT_FOUND": "This route no longer exists.",
+      "DRIVER_NOT_FOUND": "This driver is no longer available.",
+      "ASSIGNMENT_IN_USE": "This booking has a trip. Its bus, date and driver are fixed.",
+      "TRIP_NOT_FOUND": "This trip is unavailable.",
+      "TRIP_OUTSIDE_START_WINDOW": "This booking is outside its start window.",
+      "ACTIVE_TRIP_CONFLICT": "The driver or bus already has an active trip.",
+      "TRIP_STATE_CONFLICT": "The trip has already ended. Reload its current status."
+    }
+  },
+  "trips": {
+    "assignDriver": "Assign driver",
+    "assignDriverFor": "Assign driver for {{name}}",
+    "clearDriver": "Clear driver",
+    "unassigned": "No driver assigned",
+    "driverSaved": "Driver assignment saved.",
+    "bookings": "Assigned bookings",
+    "booking": "Booking details",
+    "trip": "Trip details",
+    "activeTrip": "Active trip",
+    "resume": "Resume trip",
+    "viewTrip": "View trip",
+    "viewBooking": "View booking",
+    "back": "Back to driver workspace",
+    "openBooking": "Open booking for {{route}}, {{bus}}, {{time}}",
+    "noBookings": "No bookings match this view.",
+    "bookingsLoadFailed": "Could not load bookings.",
+    "activeLoadFailed": "Could not check for an active trip.",
+    "profile": "Driver profile",
+    "profileHint": "Register your profile so an admin can assign bookings to you.",
+    "register": "Register driver profile",
+    "profileSaved": "Driver profile registered.",
+    "profileFailed": "Could not register your driver profile. Try again.",
+    "startWindow": "Start is available from {{from}} until {{until}}.",
+    "stops": "Timetable stops",
+    "tripStatus": "Trip status",
+    "startedAt": "Actual start",
+    "endedAt": "Actual end",
+    "detailLoadFailed": "Could not load these details.",
+    "writeUncertain": "We could not confirm the action. Reload the latest details before trying again.",
+    "status": {
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "actions": {
+      "start": "Start trip",
+      "complete": "Complete trip",
+      "cancel": "Cancel trip"
+    },
+    "confirm": {
+      "complete": "Complete this trip?",
+      "cancel": "Cancel this trip?"
+    },
+    "keepTrip": "Keep trip running",
+    "saved": {
+      "start": "Trip started.",
+      "complete": "Trip completed.",
+      "cancel": "Trip cancelled."
     }
   }
 }

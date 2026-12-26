@@ -92,8 +92,7 @@
         "body": "Verwalten Sie hier Busse. Werkzeuge für Routen und Fahrpläne folgen."
       },
       "driver": {
-        "title": "Fahrbereich",
-        "body": "Der Zugang für Administration und Fahrpersonal ist eingerichtet. Die Fahrtfunktionen folgen in Kürze."
+        "title": "Fahrbereich"
       }
     }
   },
@@ -293,12 +292,14 @@
     "pick": {
       "routes": "Route",
       "buses": "Bus",
-      "schedules": "Fahrplan"
+      "schedules": "Fahrplan",
+      "drivers": "Fahrer"
     },
     "choose": {
       "routes": "Route auswählen",
       "buses": "Bus auswählen",
-      "schedules": "Fahrplan auswählen"
+      "schedules": "Fahrplan auswählen",
+      "drivers": "Fahrer auswählen"
     },
     "search": {
       "routes": "Routen suchen",
@@ -358,7 +359,64 @@
       "VALIDATION_FAILED": "Einige Felder sind ungültig. Prüfen Sie die Angaben.",
       "AUTHENTICATION_REQUIRED": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
       "ACCESS_DENIED": "Sie sind für diese Aktion nicht berechtigt.",
-      "ROUTE_NOT_FOUND": "Diese Route existiert nicht mehr."
+      "ROUTE_NOT_FOUND": "Diese Route existiert nicht mehr.",
+      "DRIVER_NOT_FOUND": "Dieser Fahrer ist nicht mehr verfügbar.",
+      "ASSIGNMENT_IN_USE": "Für diese Buchung gibt es bereits eine Fahrt. Bus, Datum und Fahrer sind festgelegt.",
+      "TRIP_NOT_FOUND": "Diese Fahrt ist nicht verfügbar.",
+      "TRIP_OUTSIDE_START_WINDOW": "Diese Buchung liegt außerhalb des Startzeitraums.",
+      "ACTIVE_TRIP_CONFLICT": "Für den Fahrer oder Bus läuft bereits eine Fahrt.",
+      "TRIP_STATE_CONFLICT": "Die Fahrt ist bereits beendet. Laden Sie den aktuellen Status."
+    }
+  },
+  "trips": {
+    "assignDriver": "Fahrer zuweisen",
+    "assignDriverFor": "Fahrer für {{name}} zuweisen",
+    "clearDriver": "Fahrerzuweisung entfernen",
+    "unassigned": "Kein Fahrer zugewiesen",
+    "driverSaved": "Fahrerzuweisung gespeichert.",
+    "bookings": "Zugewiesene Buchungen",
+    "booking": "Buchungsdetails",
+    "trip": "Fahrtdetails",
+    "activeTrip": "Aktive Fahrt",
+    "resume": "Fahrt fortsetzen",
+    "viewTrip": "Fahrt anzeigen",
+    "viewBooking": "Buchung anzeigen",
+    "back": "Zurück zum Fahrerbereich",
+    "openBooking": "Buchung für {{route}}, {{bus}}, {{time}} öffnen",
+    "noBookings": "Keine passenden Buchungen.",
+    "bookingsLoadFailed": "Die Buchungen konnten nicht geladen werden.",
+    "activeLoadFailed": "Die aktive Fahrt konnte nicht geprüft werden.",
+    "profile": "Fahrerprofil",
+    "profileHint": "Registrieren Sie Ihr Profil, damit Ihnen die Administration Buchungen zuweisen kann.",
+    "register": "Fahrerprofil registrieren",
+    "profileSaved": "Fahrerprofil registriert.",
+    "profileFailed": "Das Fahrerprofil konnte nicht registriert werden. Versuchen Sie es erneut.",
+    "startWindow": "Die Fahrt kann von {{from}} bis {{until}} gestartet werden.",
+    "stops": "Haltestellen im Fahrplan",
+    "tripStatus": "Fahrtstatus",
+    "startedAt": "Tatsächlicher Start",
+    "endedAt": "Tatsächliches Ende",
+    "detailLoadFailed": "Die Details konnten nicht geladen werden.",
+    "writeUncertain": "Die Aktion konnte nicht bestätigt werden. Laden Sie vor einem erneuten Versuch die aktuellen Details.",
+    "status": {
+      "IN_PROGRESS": "Läuft",
+      "COMPLETED": "Abgeschlossen",
+      "CANCELLED": "Abgebrochen"
+    },
+    "actions": {
+      "start": "Fahrt starten",
+      "complete": "Fahrt abschließen",
+      "cancel": "Fahrt abbrechen"
+    },
+    "confirm": {
+      "complete": "Diese Fahrt abschließen?",
+      "cancel": "Diese Fahrt abbrechen?"
+    },
+    "keepTrip": "Fahrt weiterlaufen lassen",
+    "saved": {
+      "start": "Fahrt gestartet.",
+      "complete": "Fahrt abgeschlossen.",
+      "cancel": "Fahrt abgebrochen."
     }
   }
 }

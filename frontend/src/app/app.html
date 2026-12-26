@@ -116,7 +116,7 @@
                   >{{ t('auth.pages.admin.title') }}</a
                 >
               }
-              @if (auth.hasAnyRole('ADMIN', 'DRIVER')) {
+              @if (auth.hasAnyRole('DRIVER')) {
                 <a
                   mat-list-item
                   routerLink="/driver"

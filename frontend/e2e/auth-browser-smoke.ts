@@ -246,7 +246,7 @@ try {
         base + (entry.role === 'admin' ? '/administration' : '/overview'),
       );
       await page.goto(base + '/driver');
-      await expect(page).toHaveURL(base + (entry.role === 'passenger' ? '/overview' : '/driver'));
+      await expect(page).toHaveURL(base + (entry.role === 'driver' ? '/driver' : '/overview'));
       await page.goto(base + '/account');
       await expect(page.locator('main')).toContainText('demo-' + entry.role);
       await page.screenshot({

@@ -36,9 +36,8 @@ export const routes: Routes = [
   {
     path: 'driver',
     title: 'auth.pages.driver.title',
-    data: { area: 'driver' },
-    canActivate: [requireAccount('ADMIN', 'DRIVER')],
-    loadComponent: () => import('./features/account/account').then((m) => m.AccountPage),
+    canActivateChild: [requireAccount('DRIVER')],
+    loadChildren: () => import('./features/trips/driver.routes').then((m) => m.DRIVER_ROUTES),
   },
   ...(['routes', 'stops'] as const).map((resource) => ({
     path: resource,
