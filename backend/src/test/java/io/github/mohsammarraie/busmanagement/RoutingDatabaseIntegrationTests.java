@@ -64,12 +64,31 @@ class RoutingDatabaseIntegrationTests {
                     + "SELECT s.id, b.id, DATE '2027-01-15', TIMESTAMPTZ '2027-01-15 05:00Z', TIMESTAMPTZ '2027-01-15 06:00Z', 2 "
                     + "FROM " + schema + ".schedules s CROSS JOIN " + schema + ".buses b");
             Flyway tripUpgrade = Flyway.configure().dataSource(source).defaultSchema(schema).schemas(schema)
-                    .locations("classpath:db/migration").load();
+                    .locations("classpath:db/migration").target("4").load();
             assertThat(tripUpgrade.migrate().migrationsExecuted).isEqualTo(1);
             assertThat(tripUpgrade.validateWithResult().validationSuccessful).isTrue();
             assertThat(jdbc.queryForObject("SELECT version FROM " + schema + ".schedule_assignments WHERE driver_id IS NULL",
                     Long.class)).isEqualTo(2);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".trips", Long.class)).isZero();
+            jdbc.update("INSERT INTO " + schema + ".schedule_stops "
+                    + "SELECT s.id, 0, p.id, p.name_en, NULL, NULL, 480 FROM " + schema + ".schedules s CROSS JOIN " + schema + ".stops p");
+            jdbc.update("INSERT INTO " + schema + ".stops (name_en) VALUES ('Second station')");
+            jdbc.update("INSERT INTO " + schema + ".schedule_stops "
+                    + "SELECT s.id, 1, p.id, p.name_en, NULL, NULL, 540 FROM " + schema + ".schedules s CROSS JOIN " + schema
+                    + ".stops p WHERE p.name_en = 'Second station'");
+            jdbc.update("INSERT INTO " + schema + ".drivers (subject, username) VALUES ('upgrade-driver', 'upgrade-driver')");
+            jdbc.update("UPDATE " + schema + ".schedule_assignments SET driver_id = (SELECT id FROM " + schema + ".drivers)");
+            jdbc.update("INSERT INTO " + schema + ".trips (assignment_id, driver_id, bus_id, registration_number, status, started_at, ended_at) "
+                    + "SELECT id, driver_id, bus_id, 'UPGRADE-DEMO', 'COMPLETED', TIMESTAMPTZ '2027-01-15 05:05Z', TIMESTAMPTZ '2027-01-15 06:12Z' FROM "
+                    + schema + ".schedule_assignments");
+            Flyway berlinUpgrade = Flyway.configure().dataSource(source).defaultSchema(schema).schemas(schema)
+                    .locations("classpath:db/migration").load();
+            assertThat(berlinUpgrade.migrate().migrationsExecuted).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT starts_at = TIMESTAMPTZ '2027-01-15 07:00Z' "
+                    + "AND ends_at = TIMESTAMPTZ '2027-01-15 08:00Z' AND version = 3 FROM " + schema + ".schedule_assignments",
+                    Boolean.class)).isTrue();
+            assertThat(jdbc.queryForObject("SELECT started_at = TIMESTAMPTZ '2027-01-15 05:05Z' "
+                    + "AND ended_at = TIMESTAMPTZ '2027-01-15 06:12Z' FROM " + schema + ".trips", Boolean.class)).isTrue();
         } finally {
             // Only the isolated schema in this disposable Testcontainers database is removed.
             jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");

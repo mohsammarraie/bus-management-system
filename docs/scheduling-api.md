@@ -37,7 +37,9 @@ Create a timetable using the route's complete stop order.
 
 Create a booking with `{"scheduleId": 4, "busId": 7, "serviceDate": "2027-01-15"}`. PUT accepts `busId`, `serviceDate` and `version`. The timetable ID is fixed. A timetable can have one bus per service date. Each date is booked explicitly.
 
-Local times use `Asia/Amman`. The response includes that zone and UTC instants in `startsAt` and `endsAt`. Ambiguous or nonexistent local times are rejected. Service dates are limited to years 2000–9999.
+Service dates and timetable entries use `Europe/Berlin` (CET in winter, CEST in summer). The API returns `startsAt` and `endsAt` as UTC instants. Ambiguous or nonexistent local times are rejected. Service dates are limited to years 2000–9999.
+
+On backend startup, Flyway V5 keeps the saved service date and timetable clock times, rebuilds planned booking instants, and increments the version of changed bookings. Actual trip start and end timestamps are preserved. If an existing booking has a daylight-saving ambiguity, a missing time, or a resulting bus reservation conflict, Flyway stops and reports the booking ID. Resolve it with the previous app version before retrying. To see Berlin times in a DBeaver SQL session, run `SET TIME ZONE 'Europe/Berlin'`.
 
 A bus cannot be booked into overlapping or touching intervals, including across midnight. For example, a Jan 15 service that ends at 00:20 on Jan 16 blocks a Jan 16 booking that starts at 00:20. Create and reassignment require an active timetable, route and target bus. Existing bookings can be released even when these records have been deactivated.
 
@@ -85,7 +87,7 @@ Sign in as `demo-driver`, open **Driver workspace**, select the booking and choo
 
 Open **Schedules** (`/schedules`) in the admin navigation. The timetable editor takes the stop order from the selected route. Choose **Next day** for stops after midnight. An existing timetable opens with its saved stop snapshot. For an unassigned timetable, **Use current route stops** brings in the route's latest stop order.
 
-Open **Bus assignments** (`/schedule-assignments`) to reserve, reassign or release a bus. The overview shows the service date and both ends of the booking window in `Asia/Amman`. Select **Search** to apply route, bus or service-date filters. The applied filters and pagination persist in the URL. Booking conflicts preserve the draft. Reloading after a stale edit replaces the draft with the latest saved values.
+Open **Bus assignments** (`/schedule-assignments`) to reserve, reassign or release a bus. The overview shows the service date and both ends of the booking window in `Europe/Berlin`. Select **Search** to apply route, bus or service-date filters. The applied filters and pagination persist in the URL. Booking conflicts preserve the draft. Reloading after a stale edit replaces the draft with the latest saved values.
 
 Use **Assign driver** on a booking to select a registered driver or clear the current assignment. Drivers can register their profile in **Driver workspace** (`/driver`), open their bookings and view timetable stops. **Resume trip** restores the active trip independently of the booking date filter. Complete and cancel require confirmation. If a write result is uncertain, reload the latest state before retrying.
 

@@ -4,7 +4,7 @@ import type { Assignment } from '../src/app/features/scheduling/scheduling.model
 import type { DriverAssignment, Trip } from '../src/app/features/trips/trip.models';
 import { test } from './fixtures';
 
-const now = new Date('2027-01-15T20:45:00Z');
+const now = new Date('2027-01-15T22:45:00Z');
 const booking: Assignment = {
   id: 15,
   scheduleId: 11,
@@ -13,10 +13,10 @@ const booking: Assignment = {
   busId: 3,
   registrationNumber: 'DEMO-TRIP-BUS',
   version: 2,
-  timeZone: 'Asia/Amman',
+  timeZone: 'Europe/Berlin',
   serviceDate: '2027-01-15',
-  startsAt: '2027-01-15T20:40:00Z',
-  endsAt: '2027-01-15T21:25:00Z',
+  startsAt: '2027-01-15T22:40:00Z',
+  endsAt: '2027-01-15T23:25:00Z',
   driverId: 7,
   driverUsername: 'demo-driver',
   tripId: null,
@@ -24,7 +24,7 @@ const booking: Assignment = {
 };
 const driver = { id: 7, username: 'demo-driver' };
 const detail: Omit<DriverAssignment, 'assignment'> = {
-  earliestStart: '2027-01-15T20:10:00Z',
+  earliestStart: '2027-01-15T22:10:00Z',
   stopTimes: [
     { stopId: 9, name: { en: 'Campus', de: 'Campus', ar: null }, time: '23:40', dayOffset: 0 },
     {
@@ -244,7 +244,7 @@ test('a driver can register before receiving bookings', async ({ page }) => {
 
 test('driver booking honors the start window and reflows in Arabic', async ({ page }, testInfo) => {
   await mockApi(page);
-  await page.clock.setFixedTime(new Date('2027-01-15T21:25:00Z'));
+  await page.clock.setFixedTime(new Date('2027-01-15T23:25:00Z'));
   await page.addInitScript(() => localStorage.setItem('bus-management.language', 'ar'));
   await page.goto('/driver/bookings/15');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

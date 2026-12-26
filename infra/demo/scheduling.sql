@@ -79,8 +79,8 @@ BEGIN
         inserted_schedules := inserted_schedules + 1;
         FOREACH service_day IN ARRAY ARRAY[DATE '2027-01-15', DATE '2027-01-16']
         LOOP
-            from_time := (service_day + make_interval(mins => minutes[1])) AT TIME ZONE 'Asia/Amman';
-            to_time := (service_day + make_interval(mins => minutes[stop_count])) AT TIME ZONE 'Asia/Amman';
+            from_time := (service_day + make_interval(mins => minutes[1])) AT TIME ZONE 'Europe/Berlin';
+            to_time := (service_day + make_interval(mins => minutes[stop_count])) AT TIME ZONE 'Europe/Berlin';
 
             IF EXISTS (
                 SELECT 1 FROM bus_management.schedule_assignments booking

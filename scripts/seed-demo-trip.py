@@ -17,7 +17,7 @@ ROUTE = 'DEMO-R1'
 SCHEDULES = '/api/v1/schedules'
 BOOKINGS = '/api/v1/schedule-assignments'
 DRIVER_BOOKINGS = '/api/v1/driver/assignments'
-SERVICE_ZONE = ZoneInfo('Asia/Amman')
+SERVICE_ZONE = ZoneInfo('Europe/Berlin')
 
 
 def api(session, path, *, method='GET', payload=None, expected=200):

@@ -57,7 +57,7 @@ export interface Choice {
   label: string;
 }
 export type PickerKind = 'routes' | 'buses' | 'schedules' | 'drivers';
-export const SERVICE_ZONE = 'Asia/Amman';
+export const SERVICE_ZONE = 'Europe/Berlin';
 export const clockPattern = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
 
 export function serviceDateValid(value: string): boolean {
