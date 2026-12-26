@@ -140,9 +140,9 @@ The implemented [buses contract](buses-api.md) is the reference slice. Base path
 |---|---|
 | Session (implemented outside business v1 prefix) | `GET /api/auth/csrf`, `GET /api/auth/login`, `GET /api/auth/signup`, `GET /api/auth/me`, `POST /api/auth/logout` |
 | Master data | `GET/POST /buses`, `GET/PUT/DELETE /buses/{id}`; corresponding driver, stop, route resources |
-| Assignment | `PUT /buses/{id}/driver-assignment`; `POST /schedule-assignments` |
-| Schedule | `POST /routes/{id}/schedules`; version-aware update and stop-time validation |
-| Execution | `POST /schedule-assignments/{id}/trips`, `POST /trips/{id}/complete`, `POST /trips/{id}/cancel` |
+| Assignment | `POST /schedule-assignments`; `PUT /schedule-assignments/{id}/driver` |
+| Schedule | `POST /schedules`; version-aware update and stop-time validation |
+| Execution | `POST /driver/assignments/{id}/trips`, `POST /driver/trips/{id}/complete`, `POST /driver/trips/{id}/cancel` |
 | Tracking | `POST /trips/{id}/locations`, `GET /trips/{id}/locations/latest`, ordered replay endpoint |
 | Feedback | `POST /trips/{id}/reviews` and role-appropriate read endpoints |
 | Reports | `GET /reports/trips` with date, route, bus, driver, status, rating filters |

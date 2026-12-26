@@ -83,6 +83,8 @@ sh scripts/seed-demo-data.sh
 
 An empty table receives 30 synthetic buses: 24 active, 6 inactive, with capacities of 20/30/40/50. Reruns preserve existing registrations, edits and versions, restoring missing demo registrations. Loading is explicit and separate from startup/migrations; existing volumes work without a reset. IDs are generated and may have gaps.
 
+To register `demo-driver` and prepare a booking you can start immediately, follow [Start a demo trip](docs/scheduling-api.md#start-a-demo-trip).
+
 ## API documentation — Swagger / OpenAPI
 
 Explore and test the backend endpoints in **Swagger UI**:

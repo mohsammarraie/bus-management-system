@@ -27,7 +27,7 @@ public class OpenApiConfiguration {
     OpenAPI applicationApi() {
         return new OpenAPI().info(new Info().title("Bus Management System API").version("v1")
                 .description("Sign in through the normal application first. Management endpoints and these documentation pages "
-                        + "require ADMIN. The browser sends its HttpOnly session cookie automatically; no Bearer token "
+                        + "require ADMIN. Driver endpoints require DRIVER. The browser sends its HttpOnly session cookie automatically; no Bearer token "
                         + "or Swagger Authorize entry is needed. GET /api/auth/csrf refreshes the readable XSRF-TOKEN "
                         + "cookie; Swagger UI copies it into X-XSRF-TOKEN for writes. The JSON token is masked for forms."))
                 .servers(List.of(new Server().url("/")))
@@ -76,7 +76,12 @@ public class OpenApiConfiguration {
                     case "/api/v1/routes", "/api/v1/routes/{id}" -> "ROUTE";
                     case "/api/v1/stops", "/api/v1/stops/{id}" -> "STOP";
                     case "/api/v1/schedules", "/api/v1/schedules/{id}" -> "SCHEDULE";
-                    case "/api/v1/schedule-assignments", "/api/v1/schedule-assignments/{id}" -> "ASSIGNMENT";
+                    case "/api/v1/schedule-assignments", "/api/v1/schedule-assignments/{id}",
+                            "/api/v1/schedule-assignments/{id}/driver" -> "ASSIGNMENT";
+                    case "/api/v1/drivers" -> "DRIVER_DIRECTORY";
+                    case "/api/v1/driver/profile", "/api/v1/driver/assignments", "/api/v1/driver/assignments/{id}",
+                            "/api/v1/driver/assignments/{id}/trips", "/api/v1/driver/trips", "/api/v1/driver/trips/{id}",
+                            "/api/v1/driver/trips/{id}/complete", "/api/v1/driver/trips/{id}/cancel" -> "DRIVER_TRIP";
                     default -> null;
                 };
                 if (resource == null) return;
@@ -85,7 +90,9 @@ public class OpenApiConfiguration {
                             .addApiResponse("400", problem("INVALID_REQUEST or VALIDATION_FAILED (see fields)"
                                     + (resource.equals("ROUTE") ? "; ROUTE_STOPS_INVALID for duplicate/missing stops" : "")))
                             .addApiResponse("401", problem("AUTHENTICATION_REQUIRED"))
-                            .addApiResponse("403", problem("ACCESS_DENIED; ADMIN and valid CSRF are required for writes"));
+                            .addApiResponse("403", problem("ACCESS_DENIED. Requires "
+                                    + (resource.equals("DRIVER_TRIP") ? "DRIVER" : "ADMIN")
+                                    + ". Writes also require a valid CSRF token."));
                     SecurityRequirement security = new SecurityRequirement().addList("sessionCookie");
                     boolean scheduleWrite = resource.equals("SCHEDULE") && method != PathItem.HttpMethod.GET;
                     boolean assignmentWrite = resource.equals("ASSIGNMENT") && method != PathItem.HttpMethod.GET;
@@ -103,8 +110,16 @@ public class OpenApiConfiguration {
                             default -> null;
                         };
                         if (scheduleWrite) conflicts = "SCHEDULE_VERSION_CONFLICT, SCHEDULE_IN_USE or ROUTE_INACTIVE";
-                        if (assignmentWrite) conflicts = "ASSIGNMENT_VERSION_CONFLICT, SCHEDULE_DATE_CONFLICT, "
-                                + "BUS_ASSIGNMENT_CONFLICT or inactive bus, route or schedule";
+                        if (assignmentWrite) {
+                            conflicts = path.endsWith("/driver") ? "ASSIGNMENT_VERSION_CONFLICT or ASSIGNMENT_IN_USE"
+                                    : "ASSIGNMENT_VERSION_CONFLICT, ASSIGNMENT_IN_USE, SCHEDULE_DATE_CONFLICT, "
+                                      + "BUS_ASSIGNMENT_CONFLICT or inactive bus, route or schedule";
+                        }
+                        if (resource.equals("DRIVER_TRIP")) {
+                            conflicts = path.endsWith("/trips") ? "TRIP_OUTSIDE_START_WINDOW, ACTIVE_TRIP_CONFLICT, "
+                                    + "or inactive bus, route or schedule"
+                                    : path.endsWith("/profile") ? null : "TRIP_STATE_CONFLICT";
+                        }
                         if (conflicts != null) operation.getResponses().addApiResponse("409", problem(conflicts));
                     }
                     operation.setSecurity(List.of(security));

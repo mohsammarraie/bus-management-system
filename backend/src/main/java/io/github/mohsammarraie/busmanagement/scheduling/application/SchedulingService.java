@@ -3,9 +3,12 @@ package io.github.mohsammarraie.busmanagement.scheduling.application;
 import io.github.mohsammarraie.busmanagement.scheduling.api.ScheduleModels.*;
 import io.github.mohsammarraie.busmanagement.scheduling.domain.ServiceTimes;
 import io.github.mohsammarraie.busmanagement.scheduling.persistence.SchedulingRepository;
+import io.github.mohsammarraie.busmanagement.trips.api.TripModels.AssignDriver;
+import io.github.mohsammarraie.busmanagement.trips.persistence.TripRepository;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -19,9 +22,11 @@ import static io.github.mohsammarraie.busmanagement.scheduling.application.Sched
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class SchedulingService {
     private final SchedulingRepository repository;
+    private final TripRepository trips;
 
-    public SchedulingService(SchedulingRepository repository) {
+    public SchedulingService(SchedulingRepository repository, TripRepository trips) {
         this.repository = repository;
+        this.trips = trips;
     }
 
     public Page<Schedule> schedules(Long routeId, int page, int size) {
@@ -71,7 +76,7 @@ public class SchedulingService {
 
     public Page<Assignment> assignments(LocalDate date, Long busId, int page, int size) {
         if (date != null) validateDate(date);
-        return repository.assignments(date, busId, page, size);
+        return repository.assignments(date, busId, null, page, size);
     }
 
     public Assignment assignment(long id) {
@@ -92,6 +97,7 @@ public class SchedulingService {
         var current = assignment(id);
         checkVersion(current.version(), command.version(), ASSIGNMENT_VERSION_CONFLICT);
         if (current.busId() == command.busId() && current.serviceDate().equals(command.serviceDate())) return current;
+        if (current.tripId() != null) throw new SchedulingException(ASSIGNMENT_IN_USE);
         Window window = reserve(schedule, current.busId(), command.busId(), command.serviceDate(), id);
         repository.updateAssignment(id, command.busId(), command.serviceDate(), window.start(), window.end());
         return assignment(id);
@@ -102,8 +108,23 @@ public class SchedulingService {
         requireSchedule(assignment(id).scheduleId(), true);
         var current = assignment(id);
         checkVersion(current.version(), version, ASSIGNMENT_VERSION_CONFLICT);
+        if (current.tripId() != null) throw new SchedulingException(ASSIGNMENT_IN_USE);
         repository.lockBuses(List.of(current.busId()));
         repository.deleteAssignment(id);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Assignment assignDriver(long id, AssignDriver command) {
+        requireSchedule(assignment(id).scheduleId(), true);
+        var current = assignment(id);
+        checkVersion(current.version(), command.version(), ASSIGNMENT_VERSION_CONFLICT);
+        if (Objects.equals(current.driverId(), command.driverId())) return current;
+        if (current.tripId() != null) throw new SchedulingException(ASSIGNMENT_IN_USE);
+        if (command.driverId() != null && !trips.driverExists(command.driverId())) {
+            throw new SchedulingException(DRIVER_NOT_FOUND);
+        }
+        repository.assignDriver(id, command.driverId());
+        return assignment(id);
     }
 
     private Window reserve(Schedule schedule, long oldBus, long busId, LocalDate date, long except) {

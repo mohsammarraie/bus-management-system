@@ -13,10 +13,11 @@
 - Temporary AWS demo verified and cleaned up; reusable configuration and an [operator-run deployment guide](aws-deployment.md).
 - ADMIN [routes and stops API and Angular screens](routes-and-stops-api.md), with localized labels, ordered route stops, URL filters and version checks.
 - ADMIN [scheduling API and Angular screens](scheduling-api.md), with overnight timetables, dated bus bookings and a filterable assignment overview.
+- [Trip lifecycle API](scheduling-api.md#driver-assignment-and-trip-lifecycle) with driver assignment and owner-only start, complete and cancel.
 
 ## Next step
 
-Build the trip lifecycle backend. Define how a driver is assigned to a dated bus booking, then enforce driver ownership and one active trip per assignment. Cover duplicate starts and concurrent state changes in PostgreSQL tests.
+Build the Angular trip lifecycle screens. Add a driver picker to admin bookings and a mobile-friendly driver view for assigned bookings and active trips. Cover start, resume, complete and cancel with localized feedback and accessible controls.
 
 Defer another deployment until the MVP is ready. Restore the deleted ECR repositories before publication, then follow the AWS guide one stage at a time with the developer running commands. Add bounded monitoring and rehearse backup/restore before retaining the MVP online. Automated EC2 CD remains later work. See [capacity and cost assumptions](deployment-learning-plan.md).
 

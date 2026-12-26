@@ -3,6 +3,7 @@ package io.github.mohsammarraie.busmanagement.scheduling.persistence;
 import io.github.mohsammarraie.busmanagement.routing.domain.LocalizedText;
 import io.github.mohsammarraie.busmanagement.scheduling.api.ScheduleModels.*;
 import io.github.mohsammarraie.busmanagement.scheduling.domain.ServiceTimes;
+import io.github.mohsammarraie.busmanagement.trips.api.TripModels.TripStatus;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -24,10 +25,13 @@ public class SchedulingRepository {
     private static final String SCHEMA = "bus_management.";
     private static final String ASSIGNMENTS = """
             SELECT a.id, a.schedule_id, s.route_id, s.route_code, a.bus_id, b.registration_number,
-                   a.service_date, a.starts_at, a.ends_at, a.version
+                   a.service_date, a.starts_at, a.ends_at, a.version, a.driver_id, d.username AS driver_username,
+                   t.id AS trip_id, t.status AS trip_status
             FROM bus_management.schedule_assignments a
             JOIN bus_management.schedules s ON s.id = a.schedule_id
             JOIN bus_management.buses b ON b.id = a.bus_id
+            LEFT JOIN bus_management.drivers d ON d.id = a.driver_id
+            LEFT JOIN bus_management.trips t ON t.assignment_id = a.id
             """;
     private final JdbcClient jdbc;
 
@@ -124,10 +128,16 @@ public class SchedulingRepository {
         return jdbc.sql(ASSIGNMENTS + " WHERE a.id = ?").param(id).query(SchedulingRepository::toAssignment).optional();
     }
 
-    public Page<Assignment> assignments(LocalDate date, Long busId, int page, int size) {
+    public void assignDriver(long assignmentId, Long driverId) {
+        jdbc.sql("UPDATE " + SCHEMA + "schedule_assignments SET driver_id = ?, version = version + 1 WHERE id = ?")
+                .param(driverId).param(assignmentId).update();
+    }
+
+    public Page<Assignment> assignments(LocalDate date, Long busId, Long driverId, int page, int size) {
         var where = new StringBuilder(" WHERE TRUE");
         if (date != null) where.append(" AND a.service_date = :date");
         if (busId != null) where.append(" AND a.bus_id = :busId");
+        if (driverId != null) where.append(" AND a.driver_id = :driverId");
         var list = jdbc.sql(ASSIGNMENTS + where + " ORDER BY a.service_date, a.starts_at, a.id LIMIT :size OFFSET :offset")
                 .param("size", size).param("offset", page * size);
         var count = jdbc.sql("SELECT count(*) FROM " + SCHEMA + "schedule_assignments a" + where);
@@ -138,6 +148,10 @@ public class SchedulingRepository {
         if (busId != null) {
             list.param("busId", busId);
             count.param("busId", busId);
+        }
+        if (driverId != null) {
+            list.param("driverId", driverId);
+            count.param("driverId", driverId);
         }
         return Page.of(list.query(SchedulingRepository::toAssignment).list(), page, size, count.query(Long.class).single());
     }
@@ -190,11 +204,14 @@ public class SchedulingRepository {
     }
 
     private static Assignment toAssignment(ResultSet rs, int index) throws SQLException {
+        String status = rs.getString("trip_status");
         return new Assignment(rs.getLong("id"), rs.getLong("schedule_id"), rs.getLong("route_id"),
                 rs.getString("route_code"), rs.getLong("bus_id"), rs.getString("registration_number"),
                 rs.getObject("service_date", LocalDate.class),
                 rs.getObject("starts_at", OffsetDateTime.class).toInstant(),
                 rs.getObject("ends_at", OffsetDateTime.class).toInstant(),
-                ServiceTimes.ZONE.getId(), rs.getLong("version"));
+                ServiceTimes.ZONE.getId(), rs.getLong("version"), rs.getObject("driver_id", Long.class),
+                rs.getString("driver_username"), rs.getObject("trip_id", Long.class),
+                status == null ? null : TripStatus.valueOf(status));
     }
 }

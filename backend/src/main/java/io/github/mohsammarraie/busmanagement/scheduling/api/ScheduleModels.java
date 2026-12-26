@@ -1,6 +1,7 @@
 package io.github.mohsammarraie.busmanagement.scheduling.api;
 
 import io.github.mohsammarraie.busmanagement.routing.domain.LocalizedText;
+import io.github.mohsammarraie.busmanagement.trips.api.TripModels.TripStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -52,7 +53,8 @@ public final class ScheduleModels {
 
     public record Assignment(long id, long scheduleId, long routeId, String routeCode, long busId,
                              String registrationNumber, LocalDate serviceDate, Instant startsAt,
-                             Instant endsAt, String timeZone, long version) {}
+                             Instant endsAt, String timeZone, long version, Long driverId, String driverUsername,
+                             Long tripId, TripStatus tripStatus) {}
 
     public record Page<T>(List<T> content, int page, int size, long totalElements, long totalPages) {
         public static <T> Page<T> of(List<T> content, int page, int size, long total) {

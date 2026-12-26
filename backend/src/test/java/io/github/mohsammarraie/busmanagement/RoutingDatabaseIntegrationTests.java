@@ -49,7 +49,7 @@ class RoutingDatabaseIntegrationTests {
             jdbc.update("INSERT INTO " + schema + ".route_stops SELECT r.id, 0, s.id FROM "
                     + schema + ".routes r CROSS JOIN " + schema + ".stops s");
             Flyway schedulingUpgrade = Flyway.configure().dataSource(source).defaultSchema(schema).schemas(schema)
-                    .locations("classpath:db/migration").load();
+                    .locations("classpath:db/migration").target("3").load();
             assertThat(schedulingUpgrade.migrate().migrationsExecuted).isEqualTo(1);
             assertThat(schedulingUpgrade.validateWithResult().validationSuccessful).isTrue();
             assertThat(jdbc.queryForObject("SELECT name_en FROM " + schema + ".stops", String.class))
@@ -58,6 +58,18 @@ class RoutingDatabaseIntegrationTests {
                     .isEqualTo(1);
             assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".schedules", Integer.class))
                     .isZero();
+            jdbc.update("INSERT INTO " + schema + ".schedules (route_id, route_code, active) "
+                    + "SELECT id, code, true FROM " + schema + ".routes");
+            jdbc.update("INSERT INTO " + schema + ".schedule_assignments (schedule_id, bus_id, service_date, starts_at, ends_at, version) "
+                    + "SELECT s.id, b.id, DATE '2027-01-15', TIMESTAMPTZ '2027-01-15 05:00Z', TIMESTAMPTZ '2027-01-15 06:00Z', 2 "
+                    + "FROM " + schema + ".schedules s CROSS JOIN " + schema + ".buses b");
+            Flyway tripUpgrade = Flyway.configure().dataSource(source).defaultSchema(schema).schemas(schema)
+                    .locations("classpath:db/migration").load();
+            assertThat(tripUpgrade.migrate().migrationsExecuted).isEqualTo(1);
+            assertThat(tripUpgrade.validateWithResult().validationSuccessful).isTrue();
+            assertThat(jdbc.queryForObject("SELECT version FROM " + schema + ".schedule_assignments WHERE driver_id IS NULL",
+                    Long.class)).isEqualTo(2);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".trips", Long.class)).isZero();
         } finally {
             // Only the isolated schema in this disposable Testcontainers database is removed.
             jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
