@@ -105,8 +105,8 @@ class SchedulingIntegrationTests {
         var touching = timetable("00:20", "01:00", 0);
         var later = timetable("00:21", "01:05", 0);
         var booking = service.createAssignment(new CreateAssignment(night.id(), bus, DATE));
-        assertThat(booking.startsAt().toString()).isEqualTo("2027-01-15T20:40:00Z");
-        assertThat(booking.endsAt().toString()).isEqualTo("2027-01-15T21:20:00Z");
+        assertThat(booking.startsAt().toString()).isEqualTo("2027-01-15T22:40:00Z");
+        assertThat(booking.endsAt().toString()).isEqualTo("2027-01-15T23:20:00Z");
         var next = DATE.plusDays(1);
         assertReason(() -> service.createAssignment(new CreateAssignment(inside.id(), bus, next)), BUS_ASSIGNMENT_CONFLICT);
         assertReason(() -> service.createAssignment(new CreateAssignment(touching.id(), bus, next)), BUS_ASSIGNMENT_CONFLICT);
@@ -115,6 +115,20 @@ class SchedulingIntegrationTests {
         assertThat(service.assignments(next, bus, 0, 10).content()).extracting(Assignment::scheduleId)
                 .containsExactly(later.id());
         assertThat(service.assignments(DATE, bus, 0, 10).content()).containsExactly(booking);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void berlinBookingsUseSummerTimeAndRejectAmbiguousOrNonexistentStops() {
+        var morning = timetable("08:00", "09:00", 0);
+        var summer = service.createAssignment(new CreateAssignment(morning.id(), bus, LocalDate.of(2027, 7, 15)));
+        assertThat(summer.timeZone()).isEqualTo("Europe/Berlin");
+        assertThat(summer.startsAt().toString()).isEqualTo("2027-07-15T06:00:00Z");
+        var transition = service.createSchedule(new CreateSchedule(route, true, List.of(
+                new StopTime(first, "01:40", 0), new StopTime(last, "02:30", 0))));
+        for (var date : List.of(LocalDate.of(2027, 3, 28), LocalDate.of(2027, 10, 31))) {
+            assertReason(() -> service.createAssignment(new CreateAssignment(transition.id(), bus, date)), SERVICE_DATE_INVALID);
+        }
     }
 
     @Test
@@ -187,7 +201,7 @@ class SchedulingIntegrationTests {
         long id = createViaHttp("08:00", "09:00");
         mvc.perform(write(post(ASSIGNMENTS), new CreateAssignment(id, bus, DATE)))
                 .andExpect(status().isCreated()).andExpect(header().exists("Location"))
-                .andExpect(jsonPath("$.startsAt").value("2027-01-15T05:00:00Z"))
+                .andExpect(jsonPath("$.startsAt").value("2027-01-15T07:00:00Z"))
                 .andExpect(jsonPath("$.registrationNumber").value("SCHEDULE-A"));
         mvc.perform(get(ASSIGNMENTS).param("serviceDate", DATE.toString()).with(admin()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));

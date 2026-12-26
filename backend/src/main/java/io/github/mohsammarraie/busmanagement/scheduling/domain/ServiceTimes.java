@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public final class ServiceTimes {
-    public static final ZoneId ZONE = ZoneId.of("Asia/Amman");
+    public static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
     private static final int MINUTES_PER_DAY = 1440;
 

@@ -116,7 +116,7 @@ Use stable generated IDs, explicit foreign keys, unique constraints, and check c
 
 A timetable is reusable; a trip is an actual execution on a service date. Once used, timetable/stop versions are immutable or copied into trip snapshots. Editing a route must not rewrite historical trips. Deactivate referenced master data; allow hard deletion only for unreferenced records.
 
-Store actual instants as `timestamptz` and Java `Instant`; recurring schedule times as local time plus day offset and service timezone. Proposed service timezone is `Asia/Amman`, to confirm against legacy data. Do not assume the developer's Berlin timezone. Handle midnight explicitly and test it. Use numeric latitude/longitude with range checks; maintain capture and receipt times and a deterministic sample sequence.
+Store actual instants as `timestamptz` and Java `Instant`. Timetables use local time and day offset in `Europe/Berlin`, with CET in winter and CEST in summer. Test midnight and daylight-saving transitions. Use numeric latitude/longitude with range checks and track capture and receipt times and a deterministic sample sequence.
 
 Scheduling transactions must prevent races: lock the bus row before checking/writing its assignments. Every assignment create/update/delete and affected timetable edit must follow the same locking protocol; lock multiple buses in sorted order. Validate overlaps with existing assignments, excluding the row being edited. A PostgreSQL exclusion constraint on concrete time ranges is a later option, not a substitute for defining recurrence correctly. Concurrent integration tests must show only one conflicting assignment succeeds.
 

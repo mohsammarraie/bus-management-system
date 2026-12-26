@@ -69,7 +69,7 @@ class TripLifecycleIntegrationTests {
         spare = id("INSERT INTO bus_management.buses (registration_number, capacity) VALUES ('TRIP-SPARE', 40) RETURNING id");
         csrf = mvc.perform(get("/api/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
         assertThat(csrf).isNotNull();
-        time("2027-01-15T20:30:00Z");
+        time("2027-01-15T22:30:00Z");
     }
 
     @Test
@@ -101,7 +101,7 @@ class TripLifecycleIntegrationTests {
         mvc.perform(get(ASSIGNMENTS).with(DRIVER).param("serviceDate", "2027-01-15"))
                 .andExpect(jsonPath("$.content[0].id").value(booking));
         mvc.perform(get(driverBooking(booking)).with(DRIVER))
-                .andExpect(jsonPath("$.earliestStart").value("2027-01-15T20:10:00Z"))
+                .andExpect(jsonPath("$.earliestStart").value("2027-01-15T22:10:00Z"))
                 .andExpect(jsonPath("$.stopTimes[1].dayOffset").value(1));
         mvc.perform(get(driverBooking(booking)).with(OTHER)).andExpect(status().isNotFound());
         mvc.perform(write(post(startPath(booking)), OTHER)).andExpect(status().isNotFound());
@@ -118,12 +118,12 @@ class TripLifecycleIntegrationTests {
     void startWindowUsesTheDatedOvernightBookingAndDuplicateActionsRemainIdempotent() throws Exception {
         long booking = booking(bus, "23:40", "00:20", 1);
         assign(booking, register(DRIVER), 0).andExpect(status().isOk());
-        for (String instant : List.of("2027-01-14T20:40:00Z", "2027-01-15T20:09:59.999999Z", "2027-01-15T21:20:00Z")) {
+        for (String instant : List.of("2027-01-14T22:40:00Z", "2027-01-15T22:09:59.999999Z", "2027-01-15T23:20:00Z")) {
             time(instant);
             mvc.perform(write(post(startPath(booking)), DRIVER)).andExpect(status().isConflict())
                     .andExpect(jsonPath("$.code").value("TRIP_OUTSIDE_START_WINDOW"));
         }
-        time("2027-01-15T20:10:00Z");
+        time("2027-01-15T22:10:00Z");
         jdbc.update("UPDATE bus_management.buses SET active = false WHERE id = ?", bus);
         mvc.perform(write(post(startPath(booking)), DRIVER)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("BUS_INACTIVE"));
@@ -177,7 +177,7 @@ class TripLifecycleIntegrationTests {
         assign(firstBooking, driver, 0).andExpect(status().isOk());
         assign(secondBooking, driver, 0).andExpect(status().isOk());
         assign(nextBooking, register(OTHER), 0).andExpect(status().isOk());
-        time("2027-01-15T20:15:00Z");
+        time("2027-01-15T22:15:00Z");
         var starts = race(() -> call(post(startPath(firstBooking)), DRIVER), () -> call(post(startPath(secondBooking)), DRIVER));
         assertThat(starts).extracting(MockHttpServletResponse::getStatus).containsExactlyInAnyOrder(200, 409);
         var conflict = starts.stream().filter(r -> r.getStatus() == 409).findFirst().orElseThrow();
@@ -187,7 +187,7 @@ class TripLifecycleIntegrationTests {
             mvc.perform(write(post(TRIPS + "/" + spareTrip + "/cancel"), DRIVER)).andExpect(status().isOk());
             start(firstBooking, DRIVER);
         }
-        time("2027-01-15T20:40:00Z");
+        time("2027-01-15T22:40:00Z");
         mvc.perform(write(post(startPath(nextBooking)), OTHER)).andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("ACTIVE_TRIP_CONFLICT"));
         long running = start(firstBooking, DRIVER);
