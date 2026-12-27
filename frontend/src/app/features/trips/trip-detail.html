@@ -103,6 +103,7 @@
             }
           </dl>
           @if (trip.status === 'IN_PROGRESS') {
+            <app-driver-location [tripId]="trip.id" />
             @if (pending(); as action) {
               <section aria-labelledby="confirm-title">
                 <h2 #confirmHeading id="confirm-title" tabindex="-1">

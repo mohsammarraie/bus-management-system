@@ -76,19 +76,6 @@ mat-nav-list a.active {
     )
   );
 }
-.planned-nav {
-  border-top: 1px solid var(--app-color-border);
-  margin: 26px 8px 0;
-  padding: 22px 0 0;
-  list-style: none;
-  color: var(--app-color-muted);
-}
-.planned-nav li {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  padding: 14px 12px;
-}
 .sidebar-footer {
   margin-block-start: auto;
   padding: 28px 26px;

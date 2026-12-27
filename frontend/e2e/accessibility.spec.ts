@@ -217,11 +217,11 @@ test('German preferences reflow at 320 CSS pixels with increased text spacing', 
   expect(
     await navigation.evaluate((element) => element.scrollWidth <= element.clientWidth + 1),
   ).toBe(true);
-  const planned = await navigation.locator('.planned-nav').boundingBox();
+  const links = await navigation.getByRole('navigation', { name: 'Hauptnavigation' }).boundingBox();
   const footer = await navigation.locator('.sidebar-footer').boundingBox();
-  expect(planned).not.toBeNull();
+  expect(links).not.toBeNull();
   expect(footer).not.toBeNull();
-  expect(footer!.y).toBeGreaterThanOrEqual(planned!.y + planned!.height);
+  expect(footer!.y).toBeGreaterThanOrEqual(links!.y + links!.height);
   await navigation.locator('.sidebar-footer').scrollIntoViewIfNeeded();
   // Allow subpixel scroll rounding around the footer's padded box.
   await expect(navigation.locator('.sidebar-footer')).toBeInViewport({ ratio: 0.99 });

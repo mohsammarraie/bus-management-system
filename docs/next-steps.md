@@ -14,11 +14,11 @@
 - ADMIN [routes and stops API and Angular screens](routes-and-stops-api.md), with localized labels, ordered route stops, URL filters and version checks.
 - ADMIN [scheduling API and Angular screens](scheduling-api.md), with overnight timetables, dated bus bookings and a filterable assignment overview.
 - [Trip lifecycle API and Angular screens](scheduling-api.md#driver-assignment-and-trip-lifecycle) with driver assignment and owner-only start, resume, complete and cancel.
-- [Live tracking API](live-tracking-api.md) with owner-only position updates and passenger access to active trips.
+- [Live tracking](live-tracking-api.md) with foreground driver sharing and a passenger Leaflet map.
 
 ## Next step
 
-Build the Angular live tracking screens. Add explicit foreground phone location sharing for drivers and a Leaflet view with polling, stale and offline states for passengers.
+Build the reporting backend. Start with an admin-only trip history filtered by date, route, bus, driver and status.
 
 Defer another deployment until the MVP is ready. Restore the deleted ECR repositories before publication, then follow the AWS guide one stage at a time with the developer running commands. Add bounded monitoring and rehearse backup/restore before retaining the MVP online. Automated EC2 CD remains later work. See [capacity and cost assumptions](deployment-learning-plan.md).
 

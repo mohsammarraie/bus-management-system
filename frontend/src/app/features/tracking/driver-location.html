@@ -1,0 +1,18 @@
+<section *transloco="let t" aria-labelledby="sharing-title">
+  <h2 id="sharing-title">{{ t('tracking.sharingTitle') }}</h2>
+  <p>{{ t('tracking.sharingHint') }}</p>
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="watching() ? sharing.stop() : sharing.start(tripId())"
+  >
+    {{ t(watching() ? 'tracking.stopSharing' : 'tracking.startSharing') }}
+  </button>
+  <p role="status" class="sharing-status">{{ t('tracking.sharing.' + status()) }}</p>
+  @if (position(); as last) {
+    <p>{{ t('tracking.lastUpdate', { time: captureTime(last.capturedAt) }) }}</p>
+    @defer {
+      <app-tracking-map [position]="last" [stale]="stale() || status() !== 'sharing'" />
+    }
+  }
+</section>

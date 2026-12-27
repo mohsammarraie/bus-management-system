@@ -1,0 +1,20 @@
+app-tracking-map {
+  display: block;
+}
+.tracking-map-canvas {
+  isolation: isolate;
+  inline-size: 100%;
+  block-size: clamp(16rem, 45dvh, 30rem);
+  border: 1px solid var(--app-color-border);
+  border-radius: 12px;
+  background: var(--app-color-soft);
+  direction: ltr;
+}
+.tracking-map-credit {
+  margin-block: 4px 8px;
+}
+.tracking-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

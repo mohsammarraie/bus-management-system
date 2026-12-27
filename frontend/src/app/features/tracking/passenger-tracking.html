@@ -1,0 +1,120 @@
+<ng-container *transloco="let t">
+  <h1 id="page-title" tabindex="-1">{{ t('nav.trips') }}</h1>
+  @if (selected(); as id) {
+    <section class="tracking-panel" aria-labelledby="tracking-title">
+      <div class="tracking-heading">
+        <h2 #mapHeading id="tracking-title" tabindex="-1">
+          @if (selectedTrip(); as trip) {
+            <bdi>{{ trip.routeCode }} · {{ trip.registrationNumber }}</bdi>
+          } @else {
+            {{ t('tracking.selectedTrip', { id }) }}
+          }
+        </h2>
+        <a
+          mat-button
+          routerLink="/trips"
+          queryParamsHandling="merge"
+          [queryParams]="{ trip: null }"
+        >
+          {{ t('tracking.closeMap') }}
+        </a>
+      </div>
+      @let current = location();
+      @if (current?.locationState === 'TRIP_ENDED') {
+        <p role="status">
+          {{ t('tracking.ended', { status: t('trips.status.' + current!.tripStatus) }) }}
+        </p>
+      } @else if (unavailable()) {
+        <p role="status">{{ t('scheduling.errors.TRIP_NOT_FOUND') }}</p>
+      } @else if (!browser.online() || failed()) {
+        <p role="status">
+          {{ t(!browser.online() ? 'tracking.offline' : 'tracking.connectionLost') }}
+        </p>
+        <button mat-button type="button" [disabled]="!browser.online()" (click)="retry()">
+          {{ t('auth.retry') }}
+        </button>
+      } @else {
+        <p role="status">{{ t('tracking.position.' + positionState()) }}</p>
+      }
+      @if (current?.position; as position) {
+        <p>
+          {{ t('tracking.lastUpdate', { time: formatTime(position.capturedAt) }) }} ·
+          {{ t('tracking.accuracy', { meters: accuracy(position.accuracyMeters) }) }}
+        </p>
+        @defer {
+          <app-tracking-map [position]="position" [stale]="stale()" />
+        }
+      }
+    </section>
+  }
+  <section class="trip-list" aria-labelledby="active-trips-title" [attr.aria-busy]="loading()">
+    <div class="tracking-heading">
+      <h2 #listHeading id="active-trips-title" tabindex="-1">{{ t('tracking.activeTrips') }}</h2>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="loading() || !browser.online()"
+        (click)="refreshList()"
+      >
+        {{ t('buses.refresh') }}
+      </button>
+    </div>
+    @if (listFailed()) {
+      <p role="alert">{{ t('tracking.listFailed') }}</p>
+    }
+    @if (list(); as trips) {
+      @if (trips.content.length) {
+        <ul class="trip-rows">
+          @for (trip of trips.content; track trip.id) {
+            <li>
+              <strong
+                ><bdi>{{ trip.routeCode }} · {{ trip.registrationNumber }}</bdi></strong
+              >
+              <span
+                ><bdi>{{ destination(trip) }}</bdi></span
+              >
+              <time [attr.datetime]="trip.plannedStart">{{ formatTime(trip.plannedStart) }}</time>
+              <a
+                mat-button
+                routerLink="/trips"
+                queryParamsHandling="merge"
+                [queryParams]="{ trip: trip.id }"
+                [attr.aria-current]="selected() === trip.id ? 'true' : null"
+                [attr.aria-label]="t('tracking.viewBus', { bus: trip.registrationNumber })"
+              >
+                {{ t('tracking.viewPosition') }}
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>{{ t('tracking.empty') }}</p>
+      }
+      @if (page() > 0 || page() + 1 < trips.totalPages) {
+        <div class="tracking-heading">
+          @if (page() > 0) {
+            <a
+              mat-button
+              routerLink="/trips"
+              queryParamsHandling="merge"
+              [queryParams]="{ page: page() - 1 }"
+            >
+              {{ t('buses.paging.previous') }}
+            </a>
+          }
+          @if (page() + 1 < trips.totalPages && page() < 10000) {
+            <a
+              mat-button
+              routerLink="/trips"
+              queryParamsHandling="merge"
+              [queryParams]="{ page: page() + 1 }"
+            >
+              {{ t('buses.paging.next') }}
+            </a>
+          }
+        </div>
+      }
+    }
+    <app-loading-overlay [active]="loading()" [label]="t('routing.loading')" />
+  </section>
+</ng-container>

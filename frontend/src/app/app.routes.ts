@@ -34,6 +34,13 @@ export const routes: Routes = [
     loadComponent: () => import('./features/account/account').then((m) => m.AccountPage),
   },
   {
+    path: 'trips',
+    title: 'nav.trips',
+    canActivate: [requireAccount('PASSENGER')],
+    loadComponent: () =>
+      import('./features/tracking/passenger-tracking').then((m) => m.PassengerTracking),
+  },
+  {
     path: 'driver',
     title: 'auth.pages.driver.title',
     canActivateChild: [requireAccount('DRIVER')],
