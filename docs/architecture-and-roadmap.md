@@ -145,7 +145,7 @@ The implemented [buses contract](buses-api.md) is the reference slice. Base path
 | Execution | `POST /driver/assignments/{id}/trips`, `POST /driver/trips/{id}/complete`, `POST /driver/trips/{id}/cancel` |
 | Tracking | `POST /driver/trips/{id}/locations`, `GET /passenger/trips`, `GET /passenger/trips/{id}/locations/latest` |
 | Feedback | `POST /trips/{id}/reviews` and role-appropriate read endpoints |
-| Reports | `GET /reports/trips` with date, route, bus, driver, status, rating filters |
+| Reports | `GET /reports/trips` with service date, route, bus, driver and status filters |
 
 Authentication uses Keycloak and Spring Security backend-managed OIDC with Authorization Code + PKCE, an HttpOnly session cookie (Secure in HTTPS deployments), session rotation at login and invalidation at logout. The separate XSRF-TOKEN cookie follows Angular header conventions; refresh it after login/logout. Keycloak owns passwords and grants only PASSENGER on public signup. Driver/admin roles require controlled administration; no SMTP or email verification is configured. NgRx will store the account summary, not credentials or tokens. Guards improve navigation; backend role and assignment/ownership checks enforce permissions. See [ADR 0003](decisions/0003-backend-managed-keycloak-login.md) and [authentication setup](authentication-setup.md) for the implemented foundation and limits.
 

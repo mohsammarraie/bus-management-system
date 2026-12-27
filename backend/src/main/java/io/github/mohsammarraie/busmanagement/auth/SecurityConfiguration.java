@@ -81,6 +81,7 @@ public class SecurityConfiguration {
                 .requestMatchers("/api/v1/driver/**").hasRole("DRIVER")
                 .requestMatchers("/api/v1/passenger/**").hasRole("PASSENGER")
                 .requestMatchers("/api/v1/drivers").hasRole("ADMIN")
+                .requestMatchers("/api/v1/reports/**").hasRole("ADMIN")
                 .requestMatchers("/api/docs", "/api/swagger-ui/**", "/api/openapi", "/api/openapi/**", "/api/openapi.yaml")
                     .hasRole("ADMIN")
                 .requestMatchers("/api/v1/buses", "/api/v1/buses/**").hasRole("ADMIN")
