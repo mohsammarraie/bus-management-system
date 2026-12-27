@@ -1,0 +1,80 @@
+@use '../../../styles/breakpoints';
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+.date-filters,
+.actions,
+.record-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+}
+.date-filters mat-form-field {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  max-inline-size: 20rem;
+}
+.record-filter {
+  margin-block-end: 8px;
+}
+.record-filter app-scheduling-record-picker {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.results {
+  min-block-size: 6rem;
+  position: relative;
+}
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+table {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+th,
+td {
+  overflow-wrap: anywhere;
+  text-align: start;
+  padding-block: 8px;
+}
+.detail {
+  display: block;
+}
+.time-details {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 8px;
+}
+.time-details dd {
+  margin: 0;
+}
+.mat-column-times {
+  inline-size: 52%;
+}
+.zone {
+  color: var(--app-color-muted);
+}
+.error {
+  color: var(--mat-sys-error);
+}
+@include breakpoints.down(breakpoints.$compact) {
+  th,
+  td {
+    padding-inline: 5px;
+  }
+  .time-details {
+    display: block;
+  }
+  .time-details dd + dt {
+    margin-block-start: 4px;
+  }
+}

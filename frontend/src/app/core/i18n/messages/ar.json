@@ -17,7 +17,8 @@
     "skip": "الانتقال إلى المحتوى",
     "stops": "المحطات",
     "schedules": "جداول الرحلات",
-    "scheduleAssignments": "تعيينات الحافلات"
+    "scheduleAssignments": "تعيينات الحافلات",
+    "tripHistory": "سجل الرحلات"
   },
   "language": {
     "label": "اللغة",

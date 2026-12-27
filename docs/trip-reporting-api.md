@@ -15,4 +15,4 @@ Each row includes the trip ID, service date, route, bus, driver, status, planned
 
 Punctuality compares actual start to planned start. A start within ten minutes in either direction, including the boundary, is `ON_TIME`. Outside that range, it is `EARLY` or `LATE`.
 
-To try the report locally, start and complete a [demo trip](scheduling-api.md#start-a-demo-trip), then sign in as `demo-admin` and query its service date in Swagger.
+To try the report locally, start and complete a [demo trip](scheduling-api.md#start-a-demo-trip), then sign in as `demo-admin` and open **Trip history** (`/reports`). Search applies the filters and saves them in the URL together with pagination.

@@ -17,7 +17,8 @@
     "skip": "Skip to content",
     "stops": "Stops",
     "schedules": "Schedules",
-    "scheduleAssignments": "Bus assignments"
+    "scheduleAssignments": "Bus assignments",
+    "tripHistory": "Trip history"
   },
   "language": {
     "label": "Language",
