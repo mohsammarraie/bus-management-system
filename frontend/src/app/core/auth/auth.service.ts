@@ -49,6 +49,7 @@ export class AuthService {
   readonly state = this.session.asReadonly();
   readonly account = computed(() => this.session().account);
   readonly notice = this.message.asReadonly();
+  readonly loggingOut = this.leaving.asReadonly();
   readonly busy = computed(() => this.session().status === 'loading' || this.leaving());
 
   hasAnyRole(...roles: ApplicationRole[]): boolean {

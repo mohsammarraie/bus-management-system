@@ -35,3 +35,11 @@ Flyway V6 adds one position slot per trip. Upload and trip closure share a row l
 - **404** `TRIP_NOT_FOUND` for an unknown trip or a driver upload to someone else's trip
 - **409** `LOCATION_TRIP_ENDED`, `LOCATION_OUT_OF_ORDER`, `LOCATION_SAMPLE_CONFLICT`
 - **429** `LOCATION_RATE_LIMITED`, with `Retry-After: 5`
+
+## Angular demo
+
+Start a [seeded trip](scheduling-api.md#start-a-demo-trip), open **Trip details** as `demo-driver`, and select **Share location**. Allow location access in the browser. Use localhost or HTTPS. The app waits for a fix accurate to 100 metres and sends at most one update every 5.2 seconds. It pauses in background tabs or offline, and stops on denial, sign-out, explicit stop, or trip closure. After a reload, choose **Share location** again.
+
+Sign in as `demo-passenger` in a separate browser profile, open **Trips**, and select **View position**. The selected trip survives a reload. The view polls every five seconds, slows down on errors, and stops polling when closed or when the trip ends. After sharing stops, the passenger sees the last position until it becomes stale.
+
+Leaflet uses attributed OpenStreetMap tiles for low-volume demos. The browser requests tiles for the viewed map area. Automated checks substitute local tiles and synthetic positions. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)

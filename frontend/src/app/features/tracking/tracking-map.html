@@ -1,0 +1,24 @@
+<ng-container *transloco="let t">
+  <link rel="stylesheet" href="/leaflet/leaflet.css" />
+  <div
+    #canvas
+    class="tracking-map-canvas"
+    role="region"
+    [attr.aria-label]="t('tracking.map')"
+    tabindex="0"
+  ></div>
+  <p class="tracking-map-credit">
+    © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ·
+    <a href="https://www.openstreetmap.org/fixthemap">{{ t('tracking.reportMap') }}</a>
+  </p>
+  <div class="tracking-map-actions">
+    <button mat-stroked-button type="button" (click)="recenter()">
+      {{ t('tracking.recenter') }}
+    </button>
+    <button mat-button type="button" (click)="zoom(1)">{{ t('tracking.zoomIn') }}</button>
+    <button mat-button type="button" (click)="zoom(-1)">{{ t('tracking.zoomOut') }}</button>
+  </div>
+  @if (tilesFailed()) {
+    <p role="status">{{ t('tracking.tilesUnavailable') }}</p>
+  }
+</ng-container>

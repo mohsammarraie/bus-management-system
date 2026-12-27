@@ -30,6 +30,8 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { LoadingOverlay } from '../../shared/loading-overlay';
 import { localizedName } from '../routing/routing.models';
 import { schedulingError, SchedulingError, SERVICE_ZONE } from '../scheduling/scheduling.models';
+import { DriverLocation } from '../tracking/driver-location';
+import { DriverSharing } from '../tracking/driver-sharing.service';
 import { TripApi } from './trip.api';
 import { DriverAssignment, Trip, TripAction, withinStartWindow } from './trip.models';
 
@@ -39,12 +41,13 @@ type Detail = { booking: DriverAssignment; trip: null } | { booking: null; trip:
   selector: 'app-trip-detail',
   templateUrl: './trip-detail.html',
   styleUrl: './trip-detail.scss',
-  imports: [LoadingOverlay, MatButtonModule, RouterLink, TranslocoDirective],
+  imports: [DriverLocation, LoadingOverlay, MatButtonModule, RouterLink, TranslocoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TripDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(TripApi);
+  private readonly sharing = inject(DriverSharing);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly requests = new Subject<void>();
@@ -108,6 +111,8 @@ export class TripDetail {
         takeUntilDestroyed(),
       )
       .subscribe(({ detail, error }) => {
+        if (detail?.trip && detail.trip.status !== 'IN_PROGRESS')
+          this.sharing.tripEnded(detail.trip.id);
         this.detail.set(detail);
         this.loadFailure.set(error);
         this.loading.set(false);
@@ -155,6 +160,7 @@ export class TripDetail {
       )
       .subscribe({
         next: (trip) => {
+          if (trip.status !== 'IN_PROGRESS') this.sharing.tripEnded(trip.id);
           if (state?.booking) {
             this.detail.set({
               booking: {

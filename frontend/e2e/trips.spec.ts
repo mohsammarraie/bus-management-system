@@ -215,9 +215,8 @@ for (const action of ['Complete trip', 'Cancel trip'] as const) {
       .filter({ hasText: /this trip\?/i })
       .getByRole('button', { name: action })
       .click();
-    await expect(page.getByRole('status')).toHaveText(
-      action === 'Complete trip' ? 'Trip completed.' : 'Trip cancelled.',
-    );
+    const feedback = action === 'Complete trip' ? 'Trip completed.' : 'Trip cancelled.';
+    await expect(page.getByRole('status').filter({ hasText: feedback })).toBeVisible();
     expect(mock.writes).toHaveLength(2);
   });
 }

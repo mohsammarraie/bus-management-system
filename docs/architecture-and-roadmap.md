@@ -164,12 +164,11 @@ sequenceDiagram
     participant API as Spring Boot
     participant DB as PostgreSQL
     participant S as Student phone / Angular
-    D->>G: Request permission and initial location
-    G-->>D: Coordinates or explicit error
     D->>API: Start assigned trip
     API->>DB: Create owned ongoing trip
     API-->>D: Trip ID
-    D->>G: Watch location changes
+    D->>G: Choose Share location and grant permission
+    G-->>D: Position or permission error
     loop While sharing an ongoing trip
         G-->>D: Position and accuracy
         D->>API: Send bounded location updates for trip ID
@@ -186,7 +185,7 @@ sequenceDiagram
 
 ### Driver experience and capture
 
-1. Driver signs in on their phone, chooses an assigned schedule and taps Start trip. Show the permission request with a short explanation of sharing. Obtain an initial fix before starting by default; permission denial/timeouts must offer a retry and must not report tracking as active.
+1. The driver starts an assigned trip, opens Trip details, and explicitly chooses Share location. Browser permission and the first accepted position are required before the app shows that location is being shared.
 2. After successful trip creation, open a responsive map with current marker, accuracy indicator, route/stop information and visible sharing/connection status. Start `watchPosition` through an Angular location service and update the marker in place. Geolocation callbacks are browser-controlled; an RxJS pipeline controls upload frequency rather than assuming the device generates a reading on a fixed timer.
 3. Upload the latest fresh sample at most every five seconds. A retry keeps the original capture instant and coordinates. See the [tracking API](live-tracking-api.md) for request limits and status codes.
 4. Backend authenticates the owning driver, checks that the trip is ongoing, validates payloads, deduplicates samples and records capture/receipt times. Out-of-order or replayed uploads must not move the latest location backwards. Define allowed clock skew and rejection behavior in the API contract.
@@ -203,7 +202,7 @@ Polling is the initial delivery design. SSE/WebSockets may replace it if measure
 
 ### Map provider decision: Leaflet accepted
 
-The user has accepted **Leaflet** as the map library. Use it with an appropriately licensed/configured tile provider, which remains to be selected. Keep map presentation behind a small Angular map component so domain/tracking logic does not depend on the provider. Choose a stable library release when implementing.
+Leaflet renders the map in a dedicated Angular component. The low-volume demo uses attributed OpenStreetMap tiles. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
 
 Google Maps is a deferred alternative only if requirements later justify revisiting the accepted Leaflet decision. It requires billing configuration and an API key, with usage-based charges; verify applicable allowances at implementation rather than promising it is entirely free. Restrict any browser map key to its intended APIs and origins. Leaflet is open source, but tile hosting is a separate service: standard OpenStreetMap tiles have attribution/usage requirements, limited capacity and no availability guarantee. Configure the tile URL/attribution and choose hosting suitable for the demo or deployment. No directions, road snapping or predictive ETA is implied by displaying locations. Route polylines need actual route geometry; do not label straight lines between stops as road directions.
 
