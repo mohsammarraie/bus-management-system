@@ -80,6 +80,7 @@ public class OpenApiConfiguration {
                     case "/api/v1/schedule-assignments", "/api/v1/schedule-assignments/{id}",
                             "/api/v1/schedule-assignments/{id}/driver" -> "ASSIGNMENT";
                     case "/api/v1/drivers" -> "DRIVER_DIRECTORY";
+                    case "/api/v1/reports/trips" -> "TRIP_REPORT";
                     case "/api/v1/driver/trips/{id}/locations" -> "LOCATION_UPLOAD";
                     case "/api/v1/passenger/trips", "/api/v1/passenger/trips/{id}/locations/latest" -> "PASSENGER_TRACKING";
                     case "/api/v1/driver/profile", "/api/v1/driver/assignments", "/api/v1/driver/assignments/{id}",
