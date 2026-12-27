@@ -78,11 +78,15 @@ public class TripRepository {
     }
 
     public void finish(long id, long driverId, TripStatus status, Instant now) {
-        jdbc.sql("""
+        int changed = jdbc.sql("""
                 UPDATE bus_management.trips
                 SET status = ?, ended_at = GREATEST(started_at, ?)
                 WHERE id = ? AND driver_id = ? AND status = 'IN_PROGRESS'
                 """).params(status.name(), now.atOffset(ZoneOffset.UTC), id, driverId).update();
+        // The UPDATE holds the trip row lock also used by position publishing.
+        if (changed > 0) {
+            jdbc.sql("DELETE FROM bus_management.trip_locations WHERE trip_id = ?").param(id).update();
+        }
     }
 
     private static Trip toTrip(ResultSet rs, int index) throws SQLException {

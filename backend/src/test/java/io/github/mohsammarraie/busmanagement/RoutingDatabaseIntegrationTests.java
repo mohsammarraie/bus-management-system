@@ -82,13 +82,18 @@ class RoutingDatabaseIntegrationTests {
                     + "SELECT id, driver_id, bus_id, 'UPGRADE-DEMO', 'COMPLETED', TIMESTAMPTZ '2027-01-15 05:05Z', TIMESTAMPTZ '2027-01-15 06:12Z' FROM "
                     + schema + ".schedule_assignments");
             Flyway berlinUpgrade = Flyway.configure().dataSource(source).defaultSchema(schema).schemas(schema)
-                    .locations("classpath:db/migration").load();
+                    .locations("classpath:db/migration").target("5").load();
             assertThat(berlinUpgrade.migrate().migrationsExecuted).isEqualTo(1);
             assertThat(jdbc.queryForObject("SELECT starts_at = TIMESTAMPTZ '2027-01-15 07:00Z' "
                     + "AND ends_at = TIMESTAMPTZ '2027-01-15 08:00Z' AND version = 3 FROM " + schema + ".schedule_assignments",
                     Boolean.class)).isTrue();
             assertThat(jdbc.queryForObject("SELECT started_at = TIMESTAMPTZ '2027-01-15 05:05Z' "
                     + "AND ended_at = TIMESTAMPTZ '2027-01-15 06:12Z' FROM " + schema + ".trips", Boolean.class)).isTrue();
+            Flyway trackingUpgrade = Flyway.configure().dataSource(source).defaultSchema(schema).schemas(schema)
+                    .locations("classpath:db/migration").load();
+            assertThat(trackingUpgrade.migrate().migrationsExecuted).isEqualTo(1);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + schema + ".trip_locations", Long.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT status FROM " + schema + ".trips", String.class)).isEqualTo("COMPLETED");
         } finally {
             // Only the isolated schema in this disposable Testcontainers database is removed.
             jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");

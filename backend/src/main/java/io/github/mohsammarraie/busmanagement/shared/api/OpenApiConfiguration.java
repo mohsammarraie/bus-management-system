@@ -27,7 +27,8 @@ public class OpenApiConfiguration {
     OpenAPI applicationApi() {
         return new OpenAPI().info(new Info().title("Bus Management System API").version("v1")
                 .description("Sign in through the normal application first. Management endpoints and these documentation pages "
-                        + "require ADMIN. Driver endpoints require DRIVER. The browser sends its HttpOnly session cookie automatically; no Bearer token "
+                        + "require ADMIN. Driver endpoints require DRIVER and passenger tracking requires PASSENGER. "
+                        + "The browser sends its HttpOnly session cookie automatically; no Bearer token "
                         + "or Swagger Authorize entry is needed. GET /api/auth/csrf refreshes the readable XSRF-TOKEN "
                         + "cookie; Swagger UI copies it into X-XSRF-TOKEN for writes. The JSON token is masked for forms."))
                 .servers(List.of(new Server().url("/")))
@@ -79,19 +80,27 @@ public class OpenApiConfiguration {
                     case "/api/v1/schedule-assignments", "/api/v1/schedule-assignments/{id}",
                             "/api/v1/schedule-assignments/{id}/driver" -> "ASSIGNMENT";
                     case "/api/v1/drivers" -> "DRIVER_DIRECTORY";
+                    case "/api/v1/driver/trips/{id}/locations" -> "LOCATION_UPLOAD";
+                    case "/api/v1/passenger/trips", "/api/v1/passenger/trips/{id}/locations/latest" -> "PASSENGER_TRACKING";
                     case "/api/v1/driver/profile", "/api/v1/driver/assignments", "/api/v1/driver/assignments/{id}",
                             "/api/v1/driver/assignments/{id}/trips", "/api/v1/driver/trips", "/api/v1/driver/trips/{id}",
                             "/api/v1/driver/trips/{id}/complete", "/api/v1/driver/trips/{id}/cancel" -> "DRIVER_TRIP";
                     default -> null;
                 };
                 if (resource == null) return;
+                String role = switch (resource) {
+                    case "DRIVER_TRIP", "LOCATION_UPLOAD" -> "DRIVER";
+                    case "PASSENGER_TRACKING" -> "PASSENGER";
+                    default -> "ADMIN";
+                };
                 item.readOperationsMap().forEach((method, operation) -> {
                     operation.getResponses()
                             .addApiResponse("400", problem("INVALID_REQUEST or VALIDATION_FAILED (see fields)"
-                                    + (resource.equals("ROUTE") ? "; ROUTE_STOPS_INVALID for duplicate/missing stops" : "")))
+                                    + (resource.equals("ROUTE") ? "; ROUTE_STOPS_INVALID for duplicate/missing stops" : "")
+                                    + (resource.equals("LOCATION_UPLOAD") ? "; LOCATION_TIMESTAMP_INVALID" : "")))
                             .addApiResponse("401", problem("AUTHENTICATION_REQUIRED"))
                             .addApiResponse("403", problem("ACCESS_DENIED. Requires "
-                                    + (resource.equals("DRIVER_TRIP") ? "DRIVER" : "ADMIN")
+                                    + role
                                     + ". Writes also require a valid CSRF token."));
                     SecurityRequirement security = new SecurityRequirement().addList("sessionCookie");
                     boolean scheduleWrite = resource.equals("SCHEDULE") && method != PathItem.HttpMethod.GET;
@@ -119,6 +128,12 @@ public class OpenApiConfiguration {
                             conflicts = path.endsWith("/trips") ? "TRIP_OUTSIDE_START_WINDOW, ACTIVE_TRIP_CONFLICT, "
                                     + "or inactive bus, route or schedule"
                                     : path.endsWith("/profile") ? null : "TRIP_STATE_CONFLICT";
+                        }
+                        if (resource.equals("LOCATION_UPLOAD")) {
+                            conflicts = "LOCATION_OUT_OF_ORDER, LOCATION_SAMPLE_CONFLICT or LOCATION_TRIP_ENDED";
+                            operation.getResponses().addApiResponse("429", problem("LOCATION_RATE_LIMITED")
+                                    .addHeaderObject("Retry-After", new io.swagger.v3.oas.models.headers.Header()
+                                            .description("Seconds before retrying").schema(new IntegerSchema())));
                         }
                         if (conflicts != null) operation.getResponses().addApiResponse("409", problem(conflicts));
                     }

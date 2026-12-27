@@ -143,7 +143,7 @@ The implemented [buses contract](buses-api.md) is the reference slice. Base path
 | Assignment | `POST /schedule-assignments`; `PUT /schedule-assignments/{id}/driver` |
 | Schedule | `POST /schedules`; version-aware update and stop-time validation |
 | Execution | `POST /driver/assignments/{id}/trips`, `POST /driver/trips/{id}/complete`, `POST /driver/trips/{id}/cancel` |
-| Tracking | `POST /trips/{id}/locations`, `GET /trips/{id}/locations/latest`, ordered replay endpoint |
+| Tracking | `POST /driver/trips/{id}/locations`, `GET /passenger/trips`, `GET /passenger/trips/{id}/locations/latest` |
 | Feedback | `POST /trips/{id}/reviews` and role-appropriate read endpoints |
 | Reports | `GET /reports/trips` with date, route, bus, driver, status, rating filters |
 
@@ -188,7 +188,7 @@ sequenceDiagram
 
 1. Driver signs in on their phone, chooses an assigned schedule and taps Start trip. Show the permission request with a short explanation of sharing. Obtain an initial fix before starting by default; permission denial/timeouts must offer a retry and must not report tracking as active.
 2. After successful trip creation, open a responsive map with current marker, accuracy indicator, route/stop information and visible sharing/connection status. Start `watchPosition` through an Angular location service and update the marker in place. Geolocation callbacks are browser-controlled; an RxJS pipeline controls upload frequency rather than assuming the device generates a reading on a fixed timer.
-3. Proposed initial upload limit: one latest fresh sample per five seconds, with timestamp, latitude, longitude, accuracy and a client sample identifier/sequence. Tune after real-phone testing. Never resend an old coordinate as a newly captured fix. A retry of the same sample retains its identifier and capture time.
+3. Upload the latest fresh sample at most every five seconds. A retry keeps the original capture instant and coordinates. See the [tracking API](live-tracking-api.md) for request limits and status codes.
 4. Backend authenticates the owning driver, checks that the trip is ongoing, validates payloads, deduplicates samples and records capture/receipt times. Out-of-order or replayed uploads must not move the latest location backwards. Define allowed clock skew and rejection behavior in the API contract.
 5. Preserve capture across navigation within the active app using one active-trip service, rather than multiple component-owned watches. On refresh, recover the driver's ongoing trip from the server and offer Resume sharing; do not silently start a second trip. Loss of permission, logout or connectivity produces an explicit sharing state.
 6. Completion/cancellation must be acknowledged by the backend before the UI claims the trip has ended. Stop capture after confirmation. If a user explicitly stops sharing, mark the trip's location unavailable/stale rather than pretending the trip ended. Closed trips reject new samples.
@@ -199,7 +199,7 @@ Students can browse ongoing trips with route, destination, planned times and las
 
 Return timestamps and accuracy so the UI can distinguish a fresh location from an old one. Proposed stale threshold: 30 seconds since the last acceptable fix, configurable and subject to field testing. Never present a stationary stale marker as verified live tracking. The trip leaves the ongoing list after completion/cancellation, and an open viewer sees the terminal state. Replay is a separate ordered historical view. Students need not share their own location to view a bus.
 
-Polling is the initial delivery design. SSE/WebSockets may replace it if measured load or latency requirements justify the additional lifecycle complexity. Browser refresh is unnecessary for marker updates. Keep map-library objects outside NgRx; store serializable selected-trip, latest-position and request/sharing status only. Scope tracking reads to authorized users and uploads to the assigned driver; define location retention before public deployment.
+Polling is the initial delivery design. SSE/WebSockets may replace it if measured load or latency requires it. Keep map-library objects outside NgRx. The API retains one position per active trip and deletes it on closure. Any future history feature needs a retention policy before deployment.
 
 ### Map provider decision: Leaflet accepted
 

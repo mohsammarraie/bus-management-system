@@ -3,6 +3,8 @@ package io.github.mohsammarraie.busmanagement.shared.api;
 import io.github.mohsammarraie.busmanagement.fleet.application.BusException;
 import io.github.mohsammarraie.busmanagement.routing.application.RoutingException;
 import io.github.mohsammarraie.busmanagement.scheduling.application.SchedulingException;
+import io.github.mohsammarraie.busmanagement.tracking.application.TrackingException;
+import io.github.mohsammarraie.busmanagement.tracking.application.TrackingService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
 import java.util.List;
@@ -57,6 +59,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail scheduling(SchedulingException exception) {
         var reason = exception.reason();
         return problem(reason.status, reason.name(), reason.detail);
+    }
+
+    @ExceptionHandler(TrackingException.class)
+    ResponseEntity<ProblemDetail> tracking(TrackingException exception) {
+        var reason = exception.reason();
+        var response = ResponseEntity.status(reason.status);
+        if (reason == TrackingException.Reason.LOCATION_RATE_LIMITED) {
+            response.header(HttpHeaders.RETRY_AFTER, String.valueOf(TrackingService.PUBLISH_INTERVAL_SECONDS));
+        }
+        return response.body(problem(reason.status, reason.name(), reason.detail));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

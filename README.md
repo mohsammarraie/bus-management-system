@@ -124,6 +124,7 @@ Backend tests require Docker and use temporary PostgreSQL containers. Frontend t
 - [Buses API and Angular screen](docs/buses-api.md).
 - [Routes and stops API](docs/routes-and-stops-api.md).
 - [Schedules and assignments API](docs/scheduling-api.md).
+- [Live tracking API](docs/live-tracking-api.md).
 - [Backend setup](docs/backend-starter.md), [frontend setup](docs/frontend-starter.md), [database setup and recovery](docs/database-setup.md).
 - [Authentication](docs/authentication-setup.md), [Keycloak theme](docs/keycloak-theme.md), [container stack](docs/container-stack.md).
 - CI: [backend](docs/backend-ci.md), [frontend](docs/frontend-ci.md), [containers](docs/container-ci.md).
