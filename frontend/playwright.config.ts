@@ -5,7 +5,7 @@ const externalBaseURL = process.env['PLAYWRIGHT_BASE_URL'];
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  globalTimeout: process.env['CI'] ? 5 * 60_000 : undefined,
+  globalTimeout: process.env['CI'] ? 10 * 60_000 : undefined,
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   workers: 2,

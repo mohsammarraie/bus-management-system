@@ -2,9 +2,9 @@
 
 ## Triggers and checks
 
-`.github/workflows/frontend-ci.yml` defines **Frontend CI**, with two independent jobs: **Frontend checks and build** (`frontend`) and **Frontend browser and accessibility tests** (`e2e`). It runs for PRs targeting main, pushes to main and manual dispatches. No path filters are used, so documentation PRs receive the same check. A feature-branch push alone does not trigger it; open a PR targeting main. Manual dispatch is available in the Actions UI after the workflow reaches the default branch.
+`.github/workflows/frontend-ci.yml` defines **Frontend CI**. **Frontend checks and build** (`frontend`) runs alongside two **Frontend browser and accessibility tests** (`e2e`) jobs, one for each Playwright project. It runs for PRs targeting main, pushes to main and manual dispatches.
 
-Both jobs select Node from frontend/.nvmrc (currently 24.22.2), install npm 11.19.1, restore the lockfile-keyed npm download cache and run npm ci. They have no needs dependency and can run in parallel, subject to runner availability. Each job sets CI=true and runs commands from frontend/. The browser job uses the version/digest-pinned official Playwright 1.65.0 Noble image with Chromium, fonts and system libraries preinstalled. Keep its version aligned with @playwright/test in package.json/package-lock.json.
+Each job selects Node from frontend/.nvmrc, installs npm 11.19.1, restores the lockfile-keyed npm download cache and runs npm ci. All three can run in parallel, subject to runner availability. The browser jobs use the pinned official Playwright 1.65.0 Noble image. Keep its version aligned with @playwright/test in package.json/package-lock.json.
 
 The checks/build job has a ten-minute timeout and runs:
 
@@ -16,15 +16,16 @@ npm run test:ci
 npm run build
 ```
 
-The browser job has a twenty-minute timeout and runs:
+Each browser job has a twenty-minute timeout and runs one project:
 
 ```bash
-npm run test:e2e
+npm run test:e2e -- --project=desktop-chromium
+npm run test:e2e -- --project=mobile-chromium
 ```
 
-The browser job uses bundled Chromium without an APT/browser installation step and uploads browser reports. Playwright starts its own loopback development server, so it does not depend on production assets from the other job. It forbids focused tests, uses two workers, allows one retry and bounds the browser suite to five minutes so reporters can finish. Tests cover desktop/mobile Chromium, localization, keyboard navigation, reflow and axe scans; they do not establish full WCAG conformance or real-device/screen-reader coverage. Neither job requires backend/database services or repository secrets. Packaged stack checks remain in the independent Container CI workflow.
+Each project starts its own loopback development server, uses two workers and allows one retry in CI. The ten-minute Playwright limit leaves room for retries. Each project runs to completion independently and uploads its own report. Neither requires backend services or repository secrets. Running the local command without a project flag still runs both projects.
 
-This split makes source/build results available without waiting for browser setup. The browser job pulls a prepared image instead of downloading OS packages from Ubuntu mirrors. Two jobs repeat checkout/npm setup, which can increase runner usage. Both checks must pass for the workflow to succeed. If the previous combined check was required by branch protection, update that setting to require both new names; this task does not change repository settings.
+Parallel projects reduce elapsed time when both runners start promptly. They repeat checkout and npm setup, which can increase total runner use. If branch protection requires the old browser check name, update it to require both project-specific names.
 
 ## Permissions, cache and diagnostics
 
@@ -32,7 +33,7 @@ This split makes source/build results available without waiting for browser setu
 - All actions use full release commit SHAs. Verified official releases: checkout v7.0.1 (`3d3c42e5aac5ba805825da76410c181273ba90b1`), setup-node v7.1.0 (`949feb2413d6458794dcd2491c4babbbce0c15c1`), upload-artifact v7.0.2 (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`). Review release and input compatibility when updating pins. Update npm here when packageManager changes.
 - setup-node manages the npm download cache keyed by frontend/package-lock.json. It does not cache node_modules, browser binaries or build outputs. PR cache saves use GitHub's PR scope; this differs from the backend's explicitly read-only PR Gradle cache. npm ci always reconstructs dependencies from the lockfile.
 - Concurrency cancels superseded runs on the same workflow/ref.
-- The browser job's final step attempts upload on success or failure unless cancelled. frontend-browser-reports contains only playwright-report/ and test-results/, retained for seven days. HTML includes axe violations and manual-review attachments; failure diagnostics include retained traces/screenshots. Unit/build diagnostics are in step logs. If an early step fails before reports exist, upload warns while the original failure remains failed.
+- Each browser job uploads `frontend-browser-reports-<project>` on success or failure unless cancelled. Reports include axe results and retained failure traces and screenshots. GitHub retains them for seven days.
 - Production assets are compiled for verification and are not published. Branch protection is unchanged; making this check required is a separate repository setting.
 
 ## Verification and publication
