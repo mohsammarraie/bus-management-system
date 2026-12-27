@@ -37,6 +37,7 @@ class TripLifecycleIntegrationTests {
     private static final String ASSIGNMENTS = "/api/v1/driver/assignments";
     private static final String ADMIN_ASSIGNMENTS = "/api/v1/schedule-assignments";
     private static final String TRIPS = "/api/v1/driver/trips";
+    private static final String PASSENGER_TRIPS = "/api/v1/passenger/trips";
     private static final String DRIVERS = "/api/v1/drivers";
     private static final RequestPostProcessor ADMIN = user("ADMIN", "admin", "ops");
     private static final RequestPostProcessor DRIVER = user("DRIVER", "driver-a", "driver");
@@ -57,7 +58,7 @@ class TripLifecycleIntegrationTests {
     @BeforeEach
     void setUp() throws Exception {
         jdbc.execute("""
-                TRUNCATE bus_management.trips, bus_management.schedule_assignments, bus_management.drivers,
+                TRUNCATE bus_management.trip_locations, bus_management.trips, bus_management.schedule_assignments, bus_management.drivers,
                          bus_management.schedule_stops, bus_management.schedules, bus_management.route_stops,
                          bus_management.routes, bus_management.stops, bus_management.buses
                 """);
@@ -194,6 +195,127 @@ class TripLifecycleIntegrationTests {
         mvc.perform(write(post(TRIPS + "/" + running + "/cancel"), DRIVER)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
         start(nextBooking, OTHER);
+    }
+
+    @Test
+    void trackingUsesRoleCsrfAndOwnershipAndExposesOnlyActivePositions() throws Exception {
+        long trip = trackingTrip();
+        String upload = locationUpload(trip);
+        String latest = latestLocation(trip);
+        String fix = locationJson(52.52, "2027-01-15T22:30:00Z");
+
+        mvc.perform(get(PASSENGER_TRIPS)).andExpect(status().isUnauthorized());
+        mvc.perform(get(latest).with(DRIVER)).andExpect(status().isForbidden());
+        mvc.perform(get(PASSENGER_TRIPS).with(ADMIN)).andExpect(status().isForbidden());
+        mvc.perform(get(latestLocation(Long.MAX_VALUE)).with(PASSENGER)).andExpect(status().isNotFound());
+        mvc.perform(location(upload, fix).with(DRIVER)).andExpect(status().isForbidden());
+        mvc.perform(write(location(upload, fix), PASSENGER)).andExpect(status().isForbidden());
+        mvc.perform(write(location(upload, fix), OTHER)).andExpect(status().isNotFound());
+        mvc.perform(get(latest).with(PASSENGER)).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.locationState").value("AWAITING_POSITION"))
+                .andExpect(jsonPath("$.position").isEmpty());
+        mvc.perform(get(PASSENGER_TRIPS).with(PASSENGER)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].destination.en").value("Airport"))
+                .andExpect(jsonPath("$.content[0].lastCapturedAt").isEmpty())
+                .andExpect(jsonPath("$.content[0].driverId").doesNotExist());
+
+        mvc.perform(write(location(upload, fix), DRIVER)).andExpect(status().isOk());
+        mvc.perform(get(latest).with(PASSENGER)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.locationState").value("FRESH"))
+                .andExpect(jsonPath("$.position.latitude").value(52.52))
+                .andExpect(jsonPath("$.position.receivedAt").value("2027-01-15T22:30:00Z"));
+        mvc.perform(get(PASSENGER_TRIPS).with(PASSENGER)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].lastCapturedAt").value("2027-01-15T22:30:00Z"));
+        time("2027-01-15T22:30:30Z");
+        mvc.perform(get(latest).with(PASSENGER)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.locationState").value("STALE"))
+                .andExpect(jsonPath("$.position.latitude").value(52.52));
+        mvc.perform(write(post(TRIPS + "/" + trip + "/complete"), DRIVER)).andExpect(status().isOk());
+        mvc.perform(get(PASSENGER_TRIPS).with(PASSENGER)).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get(latest).with(PASSENGER)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.tripStatus").value("COMPLETED"))
+                .andExpect(jsonPath("$.locationState").value("TRIP_ENDED"))
+                .andExpect(jsonPath("$.position").isEmpty());
+        mvc.perform(write(location(upload, fix), DRIVER)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LOCATION_TRIP_ENDED"));
+        assertThat(locationCount()).isZero();
+    }
+
+    @Test
+    void publishValidatesCoordinatesAndTimeAndKeepsRetriesAndOlderSamplesFromMovingLatest() throws Exception {
+        String upload = locationUpload(trackingTrip());
+        String initial = locationJson(52.52, "2027-01-15T22:30:00Z");
+        mvc.perform(write(location(upload, locationJson(90.1, "2027-01-15T22:30:00Z")), DRIVER))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields.latitude[0]").value("OUT_OF_RANGE"));
+        for (String invalid : List.of("2027-01-15T22:29:29Z", "2027-01-15T22:30:06Z")) {
+            mvc.perform(write(location(upload, locationJson(52.52, invalid)), DRIVER))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("LOCATION_TIMESTAMP_INVALID"));
+        }
+        mvc.perform(write(location(upload, initial), DRIVER)).andExpect(status().isOk());
+        time("2027-01-15T22:30:01Z");
+        mvc.perform(write(location(upload, initial), DRIVER)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.receivedAt").value("2027-01-15T22:30:00Z"));
+        mvc.perform(write(location(upload, locationJson(52.51, "2027-01-15T22:30:00Z")), DRIVER))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("LOCATION_SAMPLE_CONFLICT"));
+        mvc.perform(write(location(upload, locationJson(52.53, "2027-01-15T22:30:01Z")), DRIVER))
+                .andExpect(status().isTooManyRequests()).andExpect(header().string("Retry-After", "5"))
+                .andExpect(jsonPath("$.code").value("LOCATION_RATE_LIMITED"));
+        time("2027-01-15T22:30:05Z");
+        mvc.perform(write(location(upload, locationJson(52.53, "2027-01-15T22:30:05Z")), DRIVER))
+                .andExpect(status().isOk());
+        mvc.perform(write(location(upload, initial), DRIVER)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LOCATION_OUT_OF_ORDER"));
+        assertThat(locationCount()).isEqualTo(1);
+    }
+
+    @Test
+    void simultaneousPublishesAreSerializedAndEndingAConcurrentTripRemovesItsPosition() throws Exception {
+        long trip = trackingTrip();
+        String upload = locationUpload(trip);
+        var samples = race(
+                () -> call(location(upload, locationJson(52.52, "2027-01-15T22:30:00Z")), DRIVER),
+                () -> call(location(upload, locationJson(52.52, "2027-01-15T22:30:01Z")), DRIVER));
+        assertThat(samples.stream().map(MockHttpServletResponse::getStatus).sorted().toList())
+                .isIn(List.of(200, 409), List.of(200, 429));
+        time("2027-01-15T22:30:05Z");
+        var finish = race(
+                () -> call(location(upload, locationJson(52.53, "2027-01-15T22:30:05Z")), DRIVER),
+                () -> call(post(TRIPS + "/" + trip + "/cancel"), DRIVER));
+        assertThat(finish.getFirst().getStatus()).isIn(200, 409);
+        assertThat(finish.getLast().getStatus()).isEqualTo(200);
+        assertThat(locationCount()).isZero();
+        mvc.perform(get(latestLocation(trip)).with(PASSENGER))
+                .andExpect(jsonPath("$.tripStatus").value("CANCELLED"))
+                .andExpect(jsonPath("$.position").isEmpty());
+    }
+
+    private long trackingTrip() throws Exception {
+        long booking = booking(bus, "23:40", "00:20", 1);
+        assign(booking, register(DRIVER), 0).andExpect(status().isOk());
+        return start(booking, DRIVER);
+    }
+
+    private long locationCount() {
+        return jdbc.queryForObject("SELECT count(*) FROM bus_management.trip_locations", Long.class);
+    }
+
+    private static MockHttpServletRequestBuilder location(String path, String json) {
+        return post(path).contentType("application/json").content(json);
+    }
+
+    private static String locationUpload(long trip) {
+        return TRIPS + "/" + trip + "/locations";
+    }
+
+    private static String latestLocation(long trip) {
+        return PASSENGER_TRIPS + "/" + trip + "/locations/latest";
+    }
+
+    private static String locationJson(double latitude, String capturedAt) {
+        return """
+                {"latitude":%s,"longitude":13.405,"accuracyMeters":12,"capturedAt":"%s"}
+                """.formatted(latitude, capturedAt);
     }
 
     private long booking(long busId, String start, String end, int offset) throws Exception {

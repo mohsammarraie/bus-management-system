@@ -118,6 +118,7 @@ def verify_auth(base, password, registered=None):
             assert current == registered, 'Registered identity must survive recreation/recovery'
         verify_buses(client, cookies, role)
         verify_driver_profile(client, cookies, role, username)
+        assert send(client, '/api/v1/passenger/trips')[0] == (200 if role == 'passenger' else 403)
         # These intentionally nonexistent routes test the filter boundary without fake APIs.
         assert send(client, '/api/admin/auth-smoke-not-found')[0] == (404 if role == 'admin' else 403)
         assert send(client, '/api/driver/auth-smoke-not-found')[0] == (403 if role == 'passenger' else 404)
