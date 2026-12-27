@@ -17,7 +17,8 @@
     "skip": "Zum Inhalt springen",
     "stops": "Haltestellen",
     "schedules": "Fahrpläne",
-    "scheduleAssignments": "Buszuweisungen"
+    "scheduleAssignments": "Buszuweisungen",
+    "tripHistory": "Fahrtenverlauf"
   },
   "language": {
     "label": "Sprache",

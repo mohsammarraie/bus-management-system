@@ -1,0 +1,159 @@
+<ng-container *transloco="let t">
+  <h1 id="page-title" tabindex="-1">{{ t('nav.tripHistory') }}</h1>
+  <form [formGroup]="dates" (ngSubmit)="apply()" [attr.aria-label]="t('reporting.filters')">
+    <div class="date-filters">
+      <mat-form-field>
+        <mat-label>{{ t('reporting.from') }}</mat-label>
+        <input
+          matInput
+          type="date"
+          min="2000-01-01"
+          max="9999-12-31"
+          formControlName="from"
+          [attr.aria-describedby]="rangeError() ? 'report-date-error' : null"
+        />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('reporting.to') }}</mat-label>
+        <input
+          matInput
+          type="date"
+          min="2000-01-01"
+          max="9999-12-31"
+          formControlName="to"
+          [attr.aria-describedby]="rangeError() ? 'report-date-error' : null"
+        />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ t('reporting.status') }}</mat-label>
+        <mat-select formControlName="status">
+          <mat-option value="">{{ t('reporting.allStatuses') }}</mat-option>
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ t('trips.status.' + status) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    @if (rangeError(); as error) {
+      <p class="error" id="report-date-error" role="alert">{{ t(error) }}</p>
+    }
+    @for (filter of filters; track filter.param) {
+      <div class="record-filter">
+        <app-scheduling-record-picker
+          [kind]="filter.kind"
+          [selected]="choices()[filter.param] ?? null"
+          (picked)="choose(filter.param, $event)"
+        />
+        @if (choices()[filter.param]; as choice) {
+          <button
+            mat-button
+            type="button"
+            (click)="choose(filter.param, null)"
+            [attr.aria-label]="
+              t('reporting.clearFilter', {
+                field: t('scheduling.pick.' + filter.kind),
+                name: choice.label,
+              })
+            "
+          >
+            {{ t('reporting.clear') }}
+          </button>
+        }
+      </div>
+    }
+    <div class="actions">
+      <button mat-flat-button type="submit">{{ t('buses.submitSearch') }}</button>
+      <button mat-button type="button" (click)="reset()">{{ t('buses.resetFilters') }}</button>
+      <button mat-stroked-button type="button" (click)="refresh()" [disabled]="loading()">
+        {{ t('buses.refresh') }}
+      </button>
+    </div>
+  </form>
+
+  <p id="report-time-zone" class="zone">{{ t('scheduling.zone', { zone }) }}</p>
+  <div class="results" [attr.aria-busy]="loading()">
+    @if (failed()) {
+      <p class="error" role="alert">{{ t('reporting.loadFailed') }}</p>
+    } @else if (result(); as page) {
+      @if (page.content.length) {
+        <table mat-table [dataSource]="page.content" aria-describedby="report-time-zone">
+          <caption class="sr-only">
+            {{
+              t('nav.tripHistory')
+            }}
+          </caption>
+          <ng-container matColumnDef="trip">
+            <th mat-header-cell *matHeaderCellDef>{{ t('reporting.trip') }}</th>
+            <td mat-cell *matCellDef="let row">
+              <strong
+                ><bdi>{{ row.routeCode }} · #{{ row.id }}</bdi></strong
+              >
+              <span class="detail"
+                ><bdi>{{ row.registrationNumber }}</bdi></span
+              >
+              <span class="detail"
+                ><bdi>{{ row.driverUsername }}</bdi></span
+              >
+              <time class="detail" [attr.datetime]="row.serviceDate">{{
+                formatDate(row.serviceDate)
+              }}</time>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="times">
+            <th mat-header-cell *matHeaderCellDef>{{ t('reporting.times') }}</th>
+            <td mat-cell *matCellDef="let row">
+              <dl class="time-details">
+                <dt>{{ t('reporting.plannedStart') }}</dt>
+                <dd>
+                  <time [attr.datetime]="row.plannedStart">{{
+                    formatInstant(row.plannedStart)
+                  }}</time>
+                </dd>
+                <dt>{{ t('reporting.plannedEnd') }}</dt>
+                <dd>
+                  <time [attr.datetime]="row.plannedEnd">{{ formatInstant(row.plannedEnd) }}</time>
+                </dd>
+                <dt>{{ t('trips.startedAt') }}</dt>
+                <dd>
+                  <time [attr.datetime]="row.startedAt">{{ formatInstant(row.startedAt) }}</time>
+                </dd>
+                <dt>{{ t('trips.endedAt') }}</dt>
+                <dd>
+                  @if (row.endedAt) {
+                    <time [attr.datetime]="row.endedAt">{{ formatInstant(row.endedAt) }}</time>
+                  } @else {
+                    {{ t('reporting.noEnd') }}
+                  }
+                </dd>
+              </dl>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="outcome">
+            <th mat-header-cell *matHeaderCellDef>{{ t('reporting.status') }}</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="detail">{{ t('trips.status.' + row.status) }}</span>
+              <span class="detail">{{ t('reporting.punctuality.' + row.punctuality) }}</span>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      } @else {
+        <p role="status">{{ t('reporting.empty') }}</p>
+      }
+    }
+    <app-loading-overlay [active]="loading()" [label]="t('routing.loading')" />
+  </div>
+  @if (result(); as page) {
+    <mat-paginator
+      [length]="page.totalElements"
+      [pageIndex]="page.page"
+      [pageSize]="page.size"
+      [pageSizeOptions]="[10, 20, 50, 100]"
+      showFirstLastButtons
+      [disabled]="loading()"
+      (page)="paginate($event)"
+      [attr.aria-label]="t('routing.pagination')"
+    />
+  }
+</ng-container>

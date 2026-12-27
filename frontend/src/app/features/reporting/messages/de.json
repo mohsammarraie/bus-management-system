@@ -1,0 +1,22 @@
+{
+  "filters": "Filter für den Fahrtenverlauf",
+  "from": "Betriebstag von",
+  "to": "Betriebstag bis",
+  "status": "Status",
+  "allStatuses": "Alle Status",
+  "invalidRange": "Das Enddatum muss am oder nach dem Startdatum liegen.",
+  "clearFilter": "Filter {{field}} für {{name}} entfernen",
+  "clear": "Entfernen",
+  "trip": "Fahrt",
+  "times": "Zeiten",
+  "plannedStart": "Geplanter Start",
+  "plannedEnd": "Geplantes Ende",
+  "noEnd": "Noch unterwegs",
+  "loadFailed": "Der Fahrtenverlauf konnte nicht geladen werden. Aktualisieren Sie die Liste.",
+  "empty": "Keine Fahrten entsprechen diesen Filtern.",
+  "punctuality": {
+    "EARLY": "Zu früh gestartet",
+    "ON_TIME": "Pünktlich gestartet",
+    "LATE": "Zu spät gestartet"
+  }
+}

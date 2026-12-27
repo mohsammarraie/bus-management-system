@@ -34,6 +34,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/account/account').then((m) => m.AccountPage),
   },
   {
+    path: 'reports',
+    title: 'nav.tripHistory',
+    canActivate: [requireAccount('ADMIN')],
+    loadComponent: () => import('./features/reporting/reporting-page').then((m) => m.ReportingPage),
+  },
+  {
     path: 'trips',
     title: 'nav.trips',
     canActivate: [requireAccount('PASSENGER')],

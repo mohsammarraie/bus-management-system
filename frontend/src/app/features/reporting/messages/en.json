@@ -1,0 +1,22 @@
+{
+  "filters": "Trip history filters",
+  "from": "Service date from",
+  "to": "Service date to",
+  "status": "Status",
+  "allStatuses": "All statuses",
+  "invalidRange": "The end date must be on or after the start date.",
+  "clearFilter": "Clear {{field}} filter for {{name}}",
+  "clear": "Clear",
+  "trip": "Trip",
+  "times": "Times",
+  "plannedStart": "Planned start",
+  "plannedEnd": "Planned end",
+  "noEnd": "Still in progress",
+  "loadFailed": "Could not load trip history. Refresh to try again.",
+  "empty": "No trips match these filters.",
+  "punctuality": {
+    "EARLY": "Early departure",
+    "ON_TIME": "On-time departure",
+    "LATE": "Late departure"
+  }
+}
