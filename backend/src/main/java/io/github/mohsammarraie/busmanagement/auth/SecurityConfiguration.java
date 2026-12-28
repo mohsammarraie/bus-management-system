@@ -1,10 +1,10 @@
 package io.github.mohsammarraie.busmanagement.auth;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,6 +26,13 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
 @EnableMethodSecurity
 @EnableConfigurationProperties(AuthProperties.class)
 public class SecurityConfiguration {
+    private static final Set<String> APPLICATION_ROLES = java.util.Arrays.stream(ApplicationRole.values())
+            .map(ApplicationRole::name).collect(Collectors.toUnmodifiableSet());
+
+    static List<SimpleGrantedAuthority> roleAuthorities(List<String> roles) {
+        return roles == null ? List.of() : roles.stream().filter(APPLICATION_ROLES::contains)
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role)).toList();
+    }
     @Bean
     ClientRegistrationRepository clients(AuthProperties properties) {
         // Explicit endpoints allow Docker back-channel traffic without changing the public issuer.
@@ -49,17 +56,11 @@ public class SecurityConfiguration {
 
     @Bean
     GrantedAuthoritiesMapper applicationAuthorities() {
-        Set<String> known = new HashSet<>();
-        Arrays.stream(ApplicationRole.values()).forEach(role -> known.add(role.name()));
         return authorities -> {
             Set<org.springframework.security.core.GrantedAuthority> mapped = new HashSet<>(authorities);
             for (var authority : authorities) {
                 if (authority instanceof OidcUserAuthority oidc) {
-                    List<String> roles = oidc.getIdToken().getClaimAsStringList("app_roles");
-                    if (roles != null) {
-                        roles.stream().filter(known::contains)
-                                .map(role -> new SimpleGrantedAuthority("ROLE_" + role)).forEach(mapped::add);
-                    }
+                    mapped.addAll(roleAuthorities(oidc.getIdToken().getClaimAsStringList("app_roles")));
                 }
             }
             return mapped;

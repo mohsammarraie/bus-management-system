@@ -19,9 +19,14 @@
 
 ## Next step
 
-Run the portfolio release review. Verify a fresh-clone demo, real-phone tracking on HTTPS, and keyboard and accessibility behavior. Prepare a short interview walkthrough.
+The local portfolio review is complete. AWS redeployment and the real-phone HTTPS tracking check are deferred.
 
-Defer another deployment until the MVP is ready. Restore the deleted ECR repositories before publication, then follow the AWS guide one stage at a time with the developer running commands. Add bounded monitoring and rehearse backup/restore before retaining the MVP online. Automated EC2 CD remains later work. See [capacity and cost assumptions](deployment-learning-plan.md).
+1. [Flutter mobile sign-in and driver assignments](../mobile/README.md). Verify the system-browser callback and assigned trips on Android.
+2. Flutter driver trip details, start, resume and complete.
+3. Flutter foreground location sharing and a passenger browser check.
+4. Optional Flutter passenger trip list and map, using the same account flow. The passenger feature does not need device location permission.
+
+Restore the ECR repositories before a future AWS publication. Add bounded monitoring and rehearse backup/restore before retaining a public demo. See [capacity and cost assumptions](deployment-learning-plan.md).
 
 ### To-do before public deployment: private vulnerability reporting
 
