@@ -2,28 +2,16 @@
   <h1 id="page-title" tabindex="-1">{{ t('nav.tripHistory') }}</h1>
   <form [formGroup]="dates" (ngSubmit)="apply()" [attr.aria-label]="t('reporting.filters')">
     <div class="date-filters">
-      <mat-form-field>
-        <mat-label>{{ t('reporting.from') }}</mat-label>
-        <input
-          matInput
-          type="date"
-          min="2000-01-01"
-          max="9999-12-31"
-          formControlName="from"
-          [attr.aria-describedby]="rangeError() ? 'report-date-error' : null"
-        />
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>{{ t('reporting.to') }}</mat-label>
-        <input
-          matInput
-          type="date"
-          min="2000-01-01"
-          max="9999-12-31"
-          formControlName="to"
-          [attr.aria-describedby]="rangeError() ? 'report-date-error' : null"
-        />
-      </mat-form-field>
+      <app-service-date-picker
+        [label]="t('reporting.from')"
+        formControlName="from"
+        [describedBy]="rangeError() ? 'report-date-error' : ''"
+      />
+      <app-service-date-picker
+        [label]="t('reporting.to')"
+        formControlName="to"
+        [describedBy]="rangeError() ? 'report-date-error' : ''"
+      />
       <mat-form-field>
         <mat-label>{{ t('reporting.status') }}</mat-label>
         <mat-select formControlName="status">

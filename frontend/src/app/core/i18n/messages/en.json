@@ -20,6 +20,20 @@
     "scheduleAssignments": "Bus assignments",
     "tripHistory": "Trip history"
   },
+  "datePicker": {
+    "placeholder": "DD.MM.YYYY",
+    "calendar": "Calendar",
+    "open": "Open calendar",
+    "close": "Close calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "previousYearRange": "Previous range of years",
+    "nextYearRange": "Next range of years",
+    "chooseDate": "Choose date",
+    "chooseMonthAndYear": "Choose month and year"
+  },
   "language": {
     "label": "Language",
     "saved": "Your choice is saved on this device."

@@ -13,8 +13,6 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -22,6 +20,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { ServiceDatePicker } from '../../shared/date-picker/service-date-picker';
 import { catchError, map, of, Subject, switchMap } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
 import { LAYOUT_QUERIES } from '../../core/layout/layout-queries';
@@ -41,7 +40,6 @@ import {
   schedulingError,
   SchedulingError,
   SchedulingRecord,
-  serviceDateValid,
   SERVICE_ZONE,
 } from './scheduling.models';
 
@@ -53,8 +51,7 @@ import {
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
+    ServiceDatePicker,
     MatMenuModule,
     MatPaginatorModule,
     MatTableModule,
@@ -203,7 +200,7 @@ export class SchedulingPage implements OnDestroy {
 
   protected apply(): void {
     const serviceDate = this.scheduleMode ? '' : this.date.value;
-    if (serviceDate && !serviceDateValid(serviceDate)) {
+    if (this.date.invalid) {
       this.invalidDate.set(true);
       return;
     }

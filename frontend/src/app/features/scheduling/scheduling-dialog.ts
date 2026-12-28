@@ -22,6 +22,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ServiceDatePicker } from '../../shared/date-picker/service-date-picker';
 import { finalize, map, Observable, switchMap } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
 import { LoadingOverlay } from '../../shared/loading-overlay';
@@ -38,7 +39,6 @@ import {
   schedulingError,
   SchedulingError,
   SchedulingRecord,
-  serviceDateValid,
   SERVICE_ZONE,
   timesValid,
 } from './scheduling.models';
@@ -65,6 +65,7 @@ type TimeForm = FormGroup<{
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    ServiceDatePicker,
     MatSelectModule,
     MatSlideToggleModule,
     RecordPicker,
@@ -124,10 +125,7 @@ export class SchedulingDialog {
     active: [true],
     stopTimes: new FormArray<TimeForm>([]),
   });
-  protected readonly date = this.fb.control('', [
-    Validators.required,
-    (control) => (serviceDateValid(control.value) ? null : { invalidDate: true }),
-  ]);
+  protected readonly date = this.fb.control('', Validators.required);
 
   constructor() {
     if (this.editing || this.assigningDriver) this.reload();

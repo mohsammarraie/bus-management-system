@@ -20,6 +20,20 @@
     "scheduleAssignments": "Buszuweisungen",
     "tripHistory": "Fahrtenverlauf"
   },
+  "datePicker": {
+    "placeholder": "TT.MM.JJJJ",
+    "calendar": "Kalender",
+    "open": "Kalender öffnen",
+    "close": "Kalender schließen",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "previousYear": "Vorheriges Jahr",
+    "nextYear": "Nächstes Jahr",
+    "previousYearRange": "Vorheriger Jahresbereich",
+    "nextYearRange": "Nächster Jahresbereich",
+    "chooseDate": "Datum auswählen",
+    "chooseMonthAndYear": "Monat und Jahr auswählen"
+  },
   "language": {
     "label": "Sprache",
     "saved": "Deine Auswahl wird auf diesem Gerät gespeichert."

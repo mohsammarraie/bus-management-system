@@ -1,0 +1,17 @@
+<mat-form-field>
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    #field
+    matInput
+    [formControl]="date"
+    [matDatepicker]="picker"
+    [min]="min"
+    [max]="max"
+    [aria-describedby]="describedBy()"
+    [required]="required()"
+    [placeholder]="'datePicker.placeholder' | transloco"
+    (blur)="onTouched?.()"
+  />
+  <mat-datepicker-toggle matIconSuffix [for]="picker" />
+  <mat-datepicker #picker />
+</mat-form-field>
