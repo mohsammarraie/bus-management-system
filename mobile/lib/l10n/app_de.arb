@@ -1,0 +1,12 @@
+{
+  "title": "Bus Management System",
+  "assignments": "Zugewiesene Fahrten",
+  "signIn": "Anmelden",
+  "signOut": "Abmelden",
+  "signInFailed": "Anmeldung fehlgeschlagen. Versuchen Sie es erneut.",
+  "loadFailed": "Fahrten konnten nicht geladen werden.",
+  "noAccess": "Dieses Konto kann keine Fahrerzuweisungen ansehen.",
+  "empty": "Ihnen sind keine Fahrten zugewiesen.",
+  "retry": "Erneut versuchen",
+  "more": "Mehr laden"
+}

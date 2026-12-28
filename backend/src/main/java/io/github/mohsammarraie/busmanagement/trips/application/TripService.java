@@ -41,7 +41,7 @@ public class TripService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Driver registerDriver() {
-        OidcUser user = currentUser();
+        var user = (OidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return trips.registerDriver(user.getSubject(), user.getPreferredUsername());
     }
 
@@ -117,15 +117,11 @@ public class TripService {
     }
 
     private Optional<Driver> currentDriver() {
-        return trips.driverBySubject(currentUser().getSubject());
+        return trips.driverBySubject(SecurityContextHolder.getContext().getAuthentication().getName());
     }
 
     private Driver tripDriver() {
         return currentDriver().orElseThrow(() -> new SchedulingException(TRIP_NOT_FOUND));
-    }
-
-    private static OidcUser currentUser() {
-        return (OidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
     private Assignment ownedAssignment(long id, Driver driver) {

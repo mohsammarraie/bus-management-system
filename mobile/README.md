@@ -1,0 +1,50 @@
+# Bus Management System mobile client
+
+Android driver companion. This slice signs in with Keycloak and reads the driver's assignments. AppAuth opens the system browser and returns through `io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect`. Access tokens stay in memory. An expired token returns the user to sign-in. Signing out clears the app session and the next sign-in prompts for credentials.
+
+The app selects English, German or Arabic from the device locale.
+
+## App structure
+
+- `lib/main.dart` creates the authentication and API clients and starts the app.
+- `lib/app.dart` owns the in-memory session, theme and localization. It switches between sign-in and the driver screen.
+- `lib/auth/` handles Keycloak sign-in and its loading, cancellation and retry states.
+- `lib/driver/` handles the assignments API and screen. The screen owns pagination and errors. A 401 clears the app session and returns to sign-in. Future trip screens can share that session, and a passenger feature can reuse the sign-in screen.
+
+## Local Android demo
+
+Use Flutter 3.50.4, Android SDK 36, Java 21 for the Android build, a device or emulator with a browser, and `adb`. The backend still uses Java 25.
+
+From the repository root, start the usual full stack and prepare a demo assignment.
+
+```sh
+docker compose up --build -d --wait --wait-timeout 240
+sh scripts/seed-demo-routing.sh
+python3 scripts/seed-demo-trip.py
+```
+
+A fresh realm imports the mobile client. Existing realms skip startup import. For an existing realm, import the `bus-management-mobile` client object from `infra/keycloak/bus-management-realm.json` in the Keycloak admin console. In its dedicated client scope, use **Scope → Assign role** to assign the existing `bus-management` client roles DRIVER and PASSENGER to the scope. Keep **Full scope allowed** off. These settings limit which existing role claims the mobile client can receive. Preserve the existing realm, browser client and users.
+
+With Android debugging enabled, forward the gateway port so the phone, system browser and backend agree on the issuer address.
+
+```sh
+adb devices
+adb reverse tcp:8082 tcp:8082
+cd mobile
+flutter pub get --enforce-lockfile
+flutter run
+```
+
+Sign in with `demo-driver` and the local demo password. Check that the seeded assignment appears. Try `demo-passenger` and confirm driver access is denied. If using another loopback gateway port, reverse that port and pass `--dart-define=BMS_ORIGIN=http://localhost:<port>`. Set `BMS_ORIGIN` to an HTTPS origin for release builds. Cleartext is limited to Android debug builds on localhost.
+
+## API boundary
+
+The public client requires authorization code with S256 PKCE. Spring accepts its access token only for `GET /api/v1/driver/assignments` and validates issuer, signature, expiry, audience, authorized party and DRIVER role. The query still uses the Keycloak subject for driver ownership. Browser sessions continue through the existing Spring login and CSRF flow.
+
+## Checks
+
+```sh
+flutter analyze
+flutter test
+flutter build apk --debug
+```

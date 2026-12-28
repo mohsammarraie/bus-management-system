@@ -1,0 +1,12 @@
+{
+  "title": "Bus Management System",
+  "assignments": "Assigned trips",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "signInFailed": "Could not sign in. Try again.",
+  "loadFailed": "Could not load assigned trips.",
+  "noAccess": "This account cannot view driver assignments.",
+  "empty": "No trips are assigned to you.",
+  "retry": "Try again",
+  "more": "Load more"
+}
