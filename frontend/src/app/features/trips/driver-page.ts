@@ -2,11 +2,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ServiceDatePicker } from '../../shared/date-picker/service-date-picker';
 import {
   catchError,
   distinctUntilChanged,
@@ -26,7 +25,6 @@ import {
   Page,
   readQuery,
   SERVICE_ZONE,
-  serviceDateValid,
 } from '../scheduling/scheduling.models';
 import { TripApi } from './trip.api';
 import { Trip } from './trip.models';
@@ -38,8 +36,7 @@ import { Trip } from './trip.models';
   imports: [
     LoadingOverlay,
     MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
+    ServiceDatePicker,
     MatPaginatorModule,
     ReactiveFormsModule,
     RouterLink,
@@ -117,13 +114,21 @@ export class DriverPage {
     this.requests.next(this.query());
   }
 
-  protected filter(serviceDate: string): void {
-    if (serviceDate && !serviceDateValid(serviceDate)) {
+  protected apply(): void {
+    if (this.date.invalid) {
       this.invalidDate.set(true);
       return;
     }
+    this.filter(this.date.value);
+  }
+
+  protected reset(): void {
+    this.date.reset('');
+    this.filter('');
+  }
+
+  private filter(serviceDate: string): void {
     this.invalidDate.set(false);
-    this.date.reset(serviceDate);
     if (serviceDate === this.query().serviceDate && this.query().page === 0) this.refresh();
     else this.navigate(0, this.query().size, serviceDate);
   }

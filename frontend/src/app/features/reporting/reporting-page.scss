@@ -12,7 +12,8 @@
   align-items: flex-start;
   gap: 8px 12px;
 }
-.date-filters mat-form-field {
+.date-filters mat-form-field,
+.date-filters app-service-date-picker {
   flex: 1 1 12rem;
   min-inline-size: 0;
   max-inline-size: 20rem;

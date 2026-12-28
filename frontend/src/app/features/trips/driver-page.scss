@@ -11,6 +11,9 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+.filters app-service-date-picker {
+  inline-size: min(100%, 270px);
+}
 .heading {
   justify-content: space-between;
 }

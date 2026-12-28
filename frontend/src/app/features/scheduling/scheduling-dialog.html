@@ -16,7 +16,9 @@
           }
         }
         @if (inputError(); as code) {
-          <p role="alert" class="error">{{ t('scheduling.validation.' + code) }}</p>
+          <p id="assignment-input-error" role="alert" class="error">
+            {{ t('scheduling.validation.' + code) }}
+          </p>
         }
         @if (assigningDriver) {
           @if (assignment(); as booking) {
@@ -139,18 +141,13 @@
                 [selected]="bus()"
                 (picked)="bus.set($event)"
               />
-              <mat-form-field class="date">
-                <mat-label>{{ t('scheduling.date') }}</mat-label>
-                <input
-                  matInput
-                  type="date"
-                  min="2000-01-01"
-                  max="9999-12-31"
-                  required
-                  [formControl]="date"
-                />
-                <mat-error>{{ t('scheduling.validation.invalidDate') }}</mat-error>
-              </mat-form-field>
+              <app-service-date-picker
+                class="date"
+                [label]="t('scheduling.date')"
+                [formControl]="date"
+                [required]="true"
+                [describedBy]="inputError() === 'invalidDate' ? 'assignment-input-error' : ''"
+              />
               <p>{{ t('scheduling.zone', { zone }) }}</p>
             }
           </fieldset>

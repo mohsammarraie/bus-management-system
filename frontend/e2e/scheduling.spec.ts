@@ -197,7 +197,7 @@ test('assignment overview preserves the date filter, shows the overnight window,
 }) => {
   const mock = await mockApi(page);
   await page.goto('/schedule-assignments?serviceDate=2027-01-15');
-  await expect(page.getByLabel('Service date', { exact: true })).toHaveValue('2027-01-15');
+  await expect(page.getByLabel('Service date', { exact: true })).toHaveValue('15.01.2027');
   const row = page.getByRole('row').filter({ hasText: 'DEMO-BUS-001' });
   await expect(row).toContainText(/16 Jan 2027/);
   await page.reload();
@@ -205,18 +205,18 @@ test('assignment overview preserves the date filter, shows the overnight window,
   await action(page, 'R1 · #15', 'Edit');
   const dialog = page.getByRole('dialog', { name: 'Edit assignment' });
   const date = dialog.getByLabel('Service date');
-  await expect(date).toHaveValue('2027-01-15');
-  await date.fill('2027-01-16');
+  await expect(date).toHaveValue('15.01.2027');
+  await date.fill('16.01.2027');
   mock.failNextWrite('BUS_ASSIGNMENT_CONFLICT');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog.getByRole('alert')).toContainText('overlaps or touches');
-  await expect(date).toHaveValue('2027-01-16');
+  await expect(date).toHaveValue('16.01.2027');
   mock.assignments[0].version = 3;
   mock.failNextWrite('ASSIGNMENT_VERSION_CONFLICT');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Reload latest details' }).click();
-  await expect(date).toHaveValue('2027-01-15');
+  await expect(date).toHaveValue('15.01.2027');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Assignment updated.')).toBeVisible();
   expect(mock.calls.filter((call) => call.method === 'PUT').at(-1)?.body).toEqual({
@@ -243,7 +243,14 @@ test('admin can book a bus for a timetable and filter assignments by bus and dat
   await dialog.getByRole('button', { name: 'R1 · 23:40 · #11' }).click();
   await dialog.getByRole('button', { name: 'Choose bus' }).click();
   await dialog.getByRole('button', { name: 'DEMO-BUS-001' }).click();
-  await dialog.getByLabel('Service date').fill('2027-01-16');
+  const date = dialog.getByLabel('Service date');
+  await date.fill('31.04.2027');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText(
+    'Enter a valid service date from 2000 to 9999.',
+  );
+  expect(mock.calls.some((call) => call.method === 'POST')).toBe(false);
+  await date.fill('16.01.2027');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Bus assigned.')).toBeVisible();
   expect(mock.calls.find((call) => call.method === 'POST')?.body).toEqual({
@@ -253,7 +260,7 @@ test('admin can book a bus for a timetable and filter assignments by bus and dat
   });
   await page.getByRole('button', { name: 'Choose bus' }).click();
   await page.getByRole('button', { name: 'DEMO-BUS-001' }).click();
-  await page.getByLabel('Service date', { exact: true }).fill('2027-01-16');
+  await page.getByLabel('Service date', { exact: true }).fill('16.01.2027');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page).toHaveURL(/busId=3&serviceDate=2027-01-16/);
   await expect(page.getByRole('row').filter({ hasText: 'DEMO-BUS-001' })).toHaveCount(1);

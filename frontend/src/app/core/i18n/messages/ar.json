@@ -20,6 +20,20 @@
     "scheduleAssignments": "تعيينات الحافلات",
     "tripHistory": "سجل الرحلات"
   },
+  "datePicker": {
+    "placeholder": "يوم.شهر.سنة",
+    "calendar": "التقويم",
+    "open": "فتح التقويم",
+    "close": "إغلاق التقويم",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "previousYear": "السنة السابقة",
+    "nextYear": "السنة التالية",
+    "previousYearRange": "نطاق السنوات السابق",
+    "nextYearRange": "نطاق السنوات التالي",
+    "chooseDate": "اختيار التاريخ",
+    "chooseMonthAndYear": "اختيار الشهر والسنة"
+  },
   "language": {
     "label": "اللغة",
     "saved": "يُحفظ اختيارك على هذا الجهاز."

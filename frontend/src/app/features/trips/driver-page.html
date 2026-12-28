@@ -20,20 +20,23 @@
     <section aria-labelledby="bookings-title">
       <h2 id="bookings-title">{{ t('trips.bookings') }}</h2>
       <p class="zone">{{ t('scheduling.zone', { zone }) }}</p>
-      <form class="filters" (submit)="filter(date.value); $event.preventDefault()">
-        <mat-form-field>
-          <mat-label>{{ t('scheduling.date') }}</mat-label>
-          <input matInput type="date" min="2000-01-01" max="9999-12-31" [formControl]="date" />
-        </mat-form-field>
+      <form class="filters" (submit)="apply(); $event.preventDefault()">
+        <app-service-date-picker
+          [label]="t('scheduling.date')"
+          [formControl]="date"
+          [describedBy]="invalidDate() ? 'driver-filter-date-error' : ''"
+        />
         <div class="actions">
           <button mat-flat-button type="submit">{{ t('buses.submitSearch') }}</button>
-          <button mat-button type="button" (click)="filter('')">
+          <button mat-button type="button" (click)="reset()">
             {{ t('buses.resetFilters') }}
           </button>
         </div>
       </form>
       @if (invalidDate()) {
-        <p class="error" role="alert">{{ t('scheduling.validation.invalidDate') }}</p>
+        <p class="error" id="driver-filter-date-error" role="alert">
+          {{ t('scheduling.validation.invalidDate') }}
+        </p>
       }
       @if (booksFailed()) {
         <p class="error" role="alert">{{ t('trips.bookingsLoadFailed') }}</p>

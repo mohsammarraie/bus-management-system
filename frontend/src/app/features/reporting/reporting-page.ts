@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
@@ -11,10 +10,11 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { catchError, distinctUntilChanged, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { LanguageService } from '../../core/i18n/language.service';
+import { ServiceDatePicker } from '../../shared/date-picker/service-date-picker';
 import { LoadingOverlay } from '../../shared/loading-overlay';
 import { LocalizedPaginator, PAGINATOR_SIZE_LABEL } from '../../shared/localized-paginator';
 import { RecordPicker } from '../scheduling/record-picker';
-import { Choice, Page, SERVICE_ZONE, serviceDateValid } from '../scheduling/scheduling.models';
+import { Choice, Page, SERVICE_ZONE } from '../scheduling/scheduling.models';
 import { ReportingApi } from './reporting.api';
 import {
   filterRecords,
@@ -35,7 +35,7 @@ const EMPTY_QUERY = readReportQuery(convertToParamMap({}));
     LoadingOverlay,
     MatButtonModule,
     MatFormFieldModule,
-    MatInputModule,
+    ServiceDatePicker,
     MatPaginatorModule,
     MatSelectModule,
     MatTableModule,
@@ -135,7 +135,7 @@ export class ReportingPage {
 
   protected apply(): void {
     const { from, to, status } = this.dates.getRawValue();
-    const invalid = (from && !serviceDateValid(from)) || (to && !serviceDateValid(to));
+    const invalid = this.dates.controls.from.invalid || this.dates.controls.to.invalid;
     if (invalid || (from && to && from > to)) {
       this.rangeError.set(invalid ? 'scheduling.validation.invalidDate' : 'reporting.invalidRange');
       return;

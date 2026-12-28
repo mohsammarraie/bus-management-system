@@ -233,6 +233,28 @@ test('an uncertain start loads the saved trip without replaying the POST', async
   expect(mock.writes).toHaveLength(1);
 });
 
+test('driver date filter rejects invalid input and restores a day-first date', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/driver');
+  const date = page.getByLabel('Service date');
+  const search = page.getByRole('button', { name: 'Search', exact: true });
+  await date.fill('31.04.2027');
+  await search.click();
+  await expect(page.getByRole('alert')).toHaveText('Enter a valid service date from 2000 to 9999.');
+  await expect(page).toHaveURL(/\/driver$/);
+
+  await date.fill('15.01.2027');
+  await search.click();
+  await expect(page).toHaveURL(/serviceDate=2027-01-15/);
+  await page.reload();
+  await expect(date).toHaveValue('15.01.2027');
+
+  await date.fill('31.04.2027');
+  await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
+  await expect(date).toHaveValue('');
+  await expect(page).toHaveURL(/\/driver$/);
+});
+
 test('a driver can register before receiving bookings', async ({ page }) => {
   const mock = await mockApi(page, 'DRIVER', false);
   await page.goto('/driver');

@@ -24,10 +24,11 @@
       (picked)="choose($event)"
     />
     @if (!scheduleMode) {
-      <mat-form-field>
-        <mat-label>{{ t('scheduling.date') }}</mat-label>
-        <input matInput type="date" min="2000-01-01" max="9999-12-31" [formControl]="date" />
-      </mat-form-field>
+      <app-service-date-picker
+        [label]="t('scheduling.date')"
+        [formControl]="date"
+        [describedBy]="invalidDate() ? 'assignment-filter-date-error' : ''"
+      />
     }
     <div class="filter-actions">
       <button mat-flat-button type="submit">{{ t('buses.submitSearch') }}</button>
@@ -43,7 +44,9 @@
       </button>
     </div>
     @if (invalidDate()) {
-      <p class="error" role="alert">{{ t('scheduling.validation.invalidDate') }}</p>
+      <p class="error" id="assignment-filter-date-error" role="alert">
+        {{ t('scheduling.validation.invalidDate') }}
+      </p>
     }
   </form>
   <p class="zone">{{ t('scheduling.zone', { zone: serviceZone }) }}</p>
