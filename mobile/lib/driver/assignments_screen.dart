@@ -8,10 +8,12 @@ class AssignmentsScreen extends StatefulWidget {
     super.key,
     required this.loadPage,
     required this.onSignOut,
+    required this.onOpenAssignment,
   });
 
   final Future<AssignmentPage> Function(int) loadPage;
   final VoidCallback onSignOut;
+  final void Function(BuildContext, int) onOpenAssignment;
 
   @override
   State<AssignmentsScreen> createState() => _AssignmentsScreenState();
@@ -90,6 +92,9 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
             Semantics(liveRegion: true, child: Text(message)),
           for (final row in _rows)
             ListTile(
+              onTap: _busy
+                  ? null
+                  : () => widget.onOpenAssignment(context, row.id),
               title: Text(row.route, textDirection: TextDirection.ltr),
               subtitle: Text(row.bus, textDirection: TextDirection.ltr),
               trailing: Text(

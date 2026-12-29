@@ -8,5 +8,22 @@
   "noAccess": "Dieses Konto kann keine Fahrerzuweisungen ansehen.",
   "empty": "Ihnen sind keine Fahrten zugewiesen.",
   "retry": "Erneut versuchen",
-  "more": "Mehr laden"
+  "more": "Mehr laden",
+  "tripDetails": "Fahrtdetails",
+  "scheduledStops": "Geplante Haltestellen",
+  "tripNotStarted": "Nicht gestartet",
+  "tripInProgress": "Läuft",
+  "tripCompleted": "Abgeschlossen",
+  "tripCancelled": "Abgebrochen",
+  "startTrip": "Fahrt starten",
+  "resumeTrip": "Fahrt fortsetzen",
+  "completeTrip": "Fahrt abschließen",
+  "refreshTrip": "Fahrt neu laden",
+  "tripUnavailable": "Diese Fahrt ist nicht mehr verfügbar.",
+  "tripOutsideWindow": "Die Fahrt kann nur im vorgesehenen Startzeitraum gestartet werden.",
+  "activeTripConflict": "Für den Fahrer oder Bus läuft bereits eine Fahrt.",
+  "tripStateChanged": "Der Fahrtstatus hat sich geändert. Lade die Fahrt neu.",
+  "tripInactive": "Der Fahrplan, die Route oder der Bus ist inaktiv.",
+  "tripRequestFailed": "Die Fahrt konnte nicht geladen oder aktualisiert werden. Lade sie neu, um den aktuellen Status zu prüfen.",
+  "overnightStop": "{time} (Folgetag)"
 }

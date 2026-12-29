@@ -6,10 +6,15 @@ import 'driver/assignments_api.dart';
 
 void main() {
   final origin = appOrigin();
+  final assignments = AssignmentsApi(origin);
   runApp(
     BusManagementApp(
       signIn: MobileSession(origin).signIn,
-      listAssignments: AssignmentsApi(origin).list,
+      listAssignments: assignments.list,
+      assignmentDetails: assignments.details,
+      startTrip: assignments.start,
+      readTrip: assignments.trip,
+      completeTrip: assignments.complete,
     ),
   );
 }

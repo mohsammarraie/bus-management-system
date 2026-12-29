@@ -10,7 +10,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
-from auth_smoke import verify_auth
+from auth_smoke import verify_auth, verify_mobile_trips
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--browser-tests', action='store_true', help='Also run installed Playwright tests against the built frontend')
@@ -178,6 +178,12 @@ try:
         assert get(route)[0] == 401, route
     registered = verify_auth('http://localhost:' + ENV['FRONTEND_PORT'], ENV['DEMO_USER_PASSWORD'])
     verify_demo_data()
+    subprocess.run(['sh', str(ROOT / 'scripts/seed-demo-routing.sh')], cwd=ROOT,
+                   env=dict(ENV, COMPOSE_PROJECT_NAME=PROJECT), check=True)
+    subprocess.run(['python3', str(ROOT / 'scripts/seed-demo-trip.py'),
+                    '--url', 'http://localhost:' + ENV['FRONTEND_PORT']], cwd=ROOT, env=ENV, check=True)
+    booking_id = int(sql("SELECT id FROM bus_management.schedule_assignments"))
+    verify_mobile_trips('http://localhost:' + ENV['FRONTEND_PORT'], ENV['DEMO_USER_PASSWORD'], booking_id)
     for service in ['frontend', 'backend']:
         assert compose('exec', '-T', service, 'id', '-u', capture=True).strip() == '10001'
     if args.browser_tests:

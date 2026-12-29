@@ -1,8 +1,13 @@
 """Real OIDC HTTP checks against the synthetic local Keycloak realm (no password grant)."""
+import base64
 import hashlib
 import json
 import re
+import secrets
 import uuid
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
+from urllib.request import Request
 
 from local_demo_auth import Forms, LocalDemoSession
 
@@ -150,3 +155,69 @@ def verify_auth(base, password, registered=None):
     assert value['username'] == username and value['roles'] == ['PASSENGER'], value
     print('PASS: real OIDC logins, ADMIN bus CRUD, DRIVER profile, role/CSRF boundaries, session rotation, logout/SSO and passenger signup')
     return value
+
+
+def verify_mobile_trips(base, password, booking_id):
+    client_id = 'bus-management-mobile'
+    redirect = 'io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect'
+    oidc = '/identity/realms/bus-management/protocol/openid-connect'
+
+    def token_for(username):
+        client = LocalDemoSession(base)
+        verifier = secrets.token_urlsafe(48)
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
+        state = secrets.token_urlsafe(16)
+        query = urlencode(dict(client_id=client_id, redirect_uri=redirect, response_type='code',
+                               scope='openid', state=state, code_challenge=challenge, code_challenge_method='S256'))
+        status, body, destination = client.send(f'{oidc}/auth?{query}')
+        assert status == 200
+        forms = Forms()
+        forms.feed(body)
+        page = next(form for form in forms.forms if form['id'] == 'kc-form-login')
+        action = urljoin(destination, page['action'])
+        assert action.startswith(base + '/identity/realms/bus-management/login-actions/')
+        fields = dict(page['fields'], username=username, password=password)
+        try:
+            with client.client.open(Request(action, urlencode(fields).encode()), timeout=15):
+                raise AssertionError('Expected the Android callback')
+        except HTTPError as error:
+            with error:
+                callback = error.headers.get('Location', '')
+                assert error.code == 302 and callback.partition('?')[0] == redirect
+        result = parse_qs(urlsplit(callback).query)
+        assert result.get('state') == [state]
+        status, body, _ = client.send(oidc + '/token', dict(
+            client_id=client_id, redirect_uri=redirect, grant_type='authorization_code',
+            code=result['code'][0], code_verifier=verifier))
+        assert status == 200, f'Mobile token exchange failed: HTTP {status}'
+        return json.loads(body)
+
+    def call(path, token, *, method='GET', expected=200, session=None):
+        client = session or LocalDemoSession(base)
+        status, body, _ = client.send(path, headers={'Authorization': 'Bearer ' + token}, method=method)
+        assert status == expected, f'{method} {path}: expected HTTP {expected}, got {status}'
+        return json.loads(body) if expected == 200 else None
+
+    driver = token_for('demo-driver')
+    passenger = token_for('demo-passenger')
+    booking_path = f'/api/v1/driver/assignments/{booking_id}'
+    start_path = booking_path + '/trips'
+    assert call(booking_path, driver['access_token'])['assignment']['id'] == booking_id
+    call(start_path, passenger['access_token'], method='POST', expected=403)
+    call(start_path, driver['id_token'], method='POST', expected=401)
+
+    browser_driver = LocalDemoSession(base)
+    browser_driver.login('demo-driver', password)
+    assert browser_driver.send(start_path, method='POST')[0] == 403
+    call(start_path, 'invalid', method='POST', expected=401, session=browser_driver)
+    assert call(booking_path, driver['access_token'])['assignment']['tripId'] is None
+
+    started = call(start_path, driver['access_token'], method='POST')
+    assert started['status'] == 'IN_PROGRESS'
+    assert call(start_path, driver['access_token'], method='POST')['id'] == started['id']
+    trip_path = f'/api/v1/driver/trips/{started["id"]}'
+    assert call(trip_path, driver['access_token'])['assignmentId'] == booking_id
+    call(trip_path + '/cancel', driver['access_token'], method='POST', expected=403)
+    assert call(trip_path + '/complete', driver['access_token'], method='POST')['status'] == 'COMPLETED'
+    assert call(booking_path, driver['access_token'])['assignment']['tripStatus'] == 'COMPLETED'
+    print('PASS: mobile Keycloak PKCE, bearer trip lifecycle and browser CSRF boundaries')
