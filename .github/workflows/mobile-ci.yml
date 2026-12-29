@@ -40,10 +40,16 @@ jobs:
           git clone --quiet --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
 
-      - name: Check Dart and build Android
+      - name: Install Dart dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Check formatting and lint
         run: |
-          flutter pub get --enforce-lockfile
           dart format --output=none --set-exit-if-changed lib/app.dart lib/auth lib/driver lib/main.dart test
-          flutter analyze
-          flutter test
-          flutter build apk --debug --no-pub
+          flutter analyze --no-pub --fatal-infos
+
+      - name: Run unit and widget tests
+        run: flutter test --no-pub
+
+      - name: Build Android debug APK
+        run: flutter build apk --debug --no-pub

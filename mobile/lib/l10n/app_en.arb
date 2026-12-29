@@ -8,5 +8,29 @@
   "noAccess": "This account cannot view driver assignments.",
   "empty": "No trips are assigned to you.",
   "retry": "Try again",
-  "more": "Load more"
+  "more": "Load more",
+  "tripDetails": "Trip details",
+  "scheduledStops": "Scheduled stops",
+  "tripNotStarted": "Not started",
+  "tripInProgress": "In progress",
+  "tripCompleted": "Completed",
+  "tripCancelled": "Cancelled",
+  "startTrip": "Start trip",
+  "resumeTrip": "Resume trip",
+  "completeTrip": "Complete trip",
+  "refreshTrip": "Reload trip",
+  "tripUnavailable": "This trip is no longer available.",
+  "tripOutsideWindow": "The trip can only be started within its scheduled start window.",
+  "activeTripConflict": "The driver or bus already has an active trip.",
+  "tripStateChanged": "The trip status changed. Reload to see the latest status.",
+  "tripInactive": "The schedule, route, or bus is inactive.",
+  "tripRequestFailed": "Could not update or load the trip. Reload to check its current status.",
+  "overnightStop": "{time} (next day)",
+  "@overnightStop": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

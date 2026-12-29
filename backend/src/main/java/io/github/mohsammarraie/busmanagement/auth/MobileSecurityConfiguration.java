@@ -16,6 +16,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.util.StringUtils;
 
 @Configuration(proxyBeanMethods = false)
@@ -25,10 +26,15 @@ class MobileSecurityConfiguration {
 
     @Bean
     @Order(1)
-    SecurityFilterChain mobileAssignments(HttpSecurity http, AuthProperties properties) throws Exception {
-        var assignments = PathPatternRequestMatcher.withDefaults()
-                .matcher(HttpMethod.GET, "/api/v1/driver/assignments");
-        var explicitAuthorization = new AndRequestMatcher(assignments,
+    SecurityFilterChain mobileTrips(HttpSecurity http, AuthProperties properties) throws Exception {
+        var path = PathPatternRequestMatcher.withDefaults();
+        var mobileEndpoints = new OrRequestMatcher(
+                path.matcher(HttpMethod.GET, "/api/v1/driver/assignments"),
+                path.matcher(HttpMethod.GET, "/api/v1/driver/assignments/{id}"),
+                path.matcher(HttpMethod.POST, "/api/v1/driver/assignments/{id}/trips"),
+                path.matcher(HttpMethod.GET, "/api/v1/driver/trips/{id}"),
+                path.matcher(HttpMethod.POST, "/api/v1/driver/trips/{id}/complete"));
+        var explicitAuthorization = new AndRequestMatcher(mobileEndpoints,
                 request -> request.getHeader(HttpHeaders.AUTHORIZATION) != null);
         var decoder = NimbusJwtDecoder.withJwkSetUri(
                 properties.internalIssuer() + "/protocol/openid-connect/certs").build();
@@ -43,10 +49,11 @@ class MobileSecurityConfiguration {
         converter.setJwtGrantedAuthoritiesConverter(jwt ->
                 new java.util.ArrayList<>(SecurityConfiguration.roleAuthorities(jwt.getClaimAsStringList("app_roles"))));
 
-        // This read-only chain never accepts a browser session as a fallback for a failed token.
+        // This chain authenticates only explicit bearer tokens. Browser sessions retain CSRF protection.
         return http.securityMatcher(explicitAuthorization)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)
+                .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("DRIVER"))
                 .oauth2ResourceServer(resource -> resource.jwt(jwt ->
                         jwt.decoder(decoder).jwtAuthenticationConverter(converter)))

@@ -57,7 +57,7 @@ A bus cannot be booked into overlapping or touching intervals, including across 
 
 Starts open 30 minutes before departure and close at planned arrival, using the dated booking's UTC instants. The schedule, route and bus must be active at start. Each booking has one trip. Each bus and driver can have one trip in progress at a time. Once a trip exists, its booking and driver are fixed. Repeating the same action returns the existing result. A conflicting end action returns `TRIP_STATE_CONFLICT`.
 
-Driver endpoints return 404 for another driver's records. Mutations require the application session and CSRF header. Flyway V4 preserves existing bookings with no driver assigned. Keycloak subjects are scoped to this application's configured realm.
+Driver endpoints return 404 for another driver's records. Browser mutations require the application session and CSRF header. The [mobile client](../mobile/README.md#api-boundary) uses a stateless bearer token for its supported trip endpoints. Flyway V4 preserves existing bookings with no driver assigned. Keycloak subjects are scoped to this application's configured realm.
 
 ## Optional demo data
 

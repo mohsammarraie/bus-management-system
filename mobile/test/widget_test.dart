@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +15,7 @@ void main() {
     );
     final requests = <String>[];
     await tester.pumpWidget(
-      BusManagementApp(
+      _testApp(
         signIn: session.signIn,
         listAssignments: (token, _) async {
           requests.add(token);
@@ -33,12 +35,155 @@ void main() {
     expect(find.text('Assigned trips'), findsOneWidget);
   });
 
+  testWidgets(
+    'sign-in is disabled while the browser is open and can be retried after cancellation',
+    (tester) async {
+      final pending = Completer<String>();
+      await tester.pumpWidget(
+        _testApp(
+          signIn: (_) => pending.future,
+          listAssignments: (_, _) async =>
+              throw StateError('The driver never signed in.'),
+        ),
+      );
+      await tester.tap(find.text('Sign in'));
+      await tester.pump();
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
+      );
+      pending.completeError(
+        FlutterAppAuthUserCancelledException(
+          code: 'cancelled',
+          platformErrorDetails: FlutterAppAuthPlatformErrorDetails.fromMap({}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('Could not sign in. Try again.'), findsNothing);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNotNull,
+      );
+    },
+  );
+
+  testWidgets(
+    'opens the selected booking, starts, resumes, and completes its trip',
+    (tester) async {
+      Trip? trip;
+      var startCalls = 0;
+      var resumeCalls = 0;
+      final assignment = _assignment();
+      await tester.pumpWidget(
+        _testApp(
+          signIn: (_) async => 'test-only',
+          listAssignments: (_, _) async => (rows: [assignment], hasMore: false),
+          assignmentDetails: (token, id) async {
+            expect((token, id), ('test-only', assignment.id));
+            return _details(assignment, trip: trip);
+          },
+          startTrip: (token, id) async {
+            expect((token, id), ('test-only', assignment.id));
+            startCalls++;
+            return trip = (id: 42, status: TripStatus.inProgress);
+          },
+          readTrip: (token, id) async {
+            expect((token, id), ('test-only', 42));
+            resumeCalls++;
+            return trip!;
+          },
+          completeTrip: (token, id) async {
+            expect((token, id), ('test-only', 42));
+            return trip = (id: 42, status: TripStatus.completed);
+          },
+        ),
+      );
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('R1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Airport'), findsOneWidget);
+      expect(find.text('00:15 (next day)'), findsOneWidget);
+      await tester.tap(find.text('Start trip'));
+      await tester.pumpAndSettle();
+      expect(find.text('In progress'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('R1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Resume trip'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Complete trip'));
+      await tester.pumpAndSettle();
+      expect(find.text('Completed'), findsOneWidget);
+      expect(find.text('Start trip'), findsNothing);
+      expect(find.text('Complete trip'), findsNothing);
+      expect((startCalls, resumeCalls), (1, 1));
+    },
+  );
+
+  testWidgets('an expired session in trip details removes the detail route', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _testApp(
+        signIn: (_) async => 'test-only',
+        listAssignments: (_, _) async =>
+            (rows: [_assignment()], hasMore: false),
+        assignmentDetails: (_, _) async =>
+            throw const AssignmentRequestFailed(401),
+      ),
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('R1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Trip details'), findsNothing);
+  });
+
+  testWidgets('an uncertain start reloads state without repeating the write', (
+    tester,
+  ) async {
+    var startCalls = 0;
+    final assignment = _assignment();
+    await tester.pumpWidget(
+      _testApp(
+        signIn: (_) async => 'test-only',
+        listAssignments: (_, _) async => (rows: [assignment], hasMore: false),
+        assignmentDetails: (_, _) async => _details(
+          assignment,
+          trip: startCalls == 0
+              ? null
+              : (id: 42, status: TripStatus.inProgress),
+        ),
+        startTrip: (_, _) async {
+          startCalls++;
+          throw const AssignmentRequestFailed(503);
+        },
+      ),
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('R1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start trip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start trip'), findsNothing);
+    await tester.tap(find.text('Reload trip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Resume trip'), findsOneWidget);
+    expect(startCalls, 1);
+  });
+
   testWidgets('a signed-in driver can page through their assignments', (
     tester,
   ) async {
     final calls = <int>[];
     await tester.pumpWidget(
-      BusManagementApp(
+      _testApp(
         signIn: (_) async => 'test-only',
         listAssignments: (token, page) async {
           expect(token, 'test-only');
@@ -46,6 +191,7 @@ void main() {
           return (
             rows: [
               (
+                id: page + 1,
                 route: 'R${page + 1}',
                 bus: 'DEMO-BUS',
                 serviceDate: DateTime(2027, 1, 15),
@@ -75,7 +221,7 @@ void main() {
     var signIns = 0;
     final requests = <(String, int)>[];
     await tester.pumpWidget(
-      BusManagementApp(
+      _testApp(
         signIn: (_) async => 'session-${++signIns}',
         listAssignments: (token, page) async {
           requests.add((token, page));
@@ -83,6 +229,7 @@ void main() {
           return (
             rows: [
               (
+                id: 5,
                 route: 'Route for $token',
                 bus: 'DEMO-BUS',
                 serviceDate: DateTime(2027, 1, 15),
@@ -111,7 +258,7 @@ void main() {
 
   testWidgets('a passenger token cannot open the driver list', (tester) async {
     await tester.pumpWidget(
-      BusManagementApp(
+      _testApp(
         signIn: (_) async => 'test-only',
         listAssignments: (_, _) async =>
             throw const AssignmentRequestFailed(403),
@@ -125,13 +272,42 @@ void main() {
     );
   });
 
+  testWidgets('trip details support Arabic RTL on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('ar')];
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+    final assignment = _assignment();
+    await tester.pumpWidget(
+      _testApp(
+        signIn: (_) async => 'test-only',
+        listAssignments: (_, _) async => (rows: [assignment], hasMore: false),
+        assignmentDetails: (_, _) async => _details(assignment),
+      ),
+    );
+    await tester.tap(find.text('تسجيل الدخول'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('R1'));
+    await tester.pumpAndSettle();
+
+    final title = find.text('تفاصيل الرحلة');
+    expect(title, findsOneWidget);
+    expect(Directionality.of(tester.element(title)), TextDirection.rtl);
+    expect(find.text('بدء الرحلة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('German follows the device locale', (tester) async {
     tester.binding.platformDispatcher.localesTestValue = const [
       Locale('de', 'DE'),
     ];
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     await tester.pumpWidget(
-      BusManagementApp(
+      _testApp(
         signIn: (_) async => 'test-only',
         listAssignments: (_, _) async => (rows: <Assignment>[], hasMore: false),
       ),
@@ -161,3 +337,34 @@ class _RetryAppAuth extends FlutterAppAuth {
     );
   }
 }
+
+Assignment _assignment() =>
+    (id: 7, route: 'R1', bus: 'DEMO-BUS', serviceDate: DateTime(2027, 1, 15));
+
+AssignmentDetails _details(Assignment assignment, {Trip? trip}) => (
+  assignment: assignment,
+  trip: trip,
+  timeZone: 'Europe/Berlin',
+  stops: [
+    (names: {'en': 'Airport'}, time: '00:15', dayOffset: 1),
+  ],
+);
+
+BusManagementApp _testApp({
+  required Future<String> Function(String) signIn,
+  required Future<AssignmentPage> Function(String, int) listAssignments,
+  Future<AssignmentDetails> Function(String, int)? assignmentDetails,
+  Future<Trip> Function(String, int)? startTrip,
+  Future<Trip> Function(String, int)? readTrip,
+  Future<Trip> Function(String, int)? completeTrip,
+}) => BusManagementApp(
+  signIn: signIn,
+  listAssignments: listAssignments,
+  assignmentDetails:
+      assignmentDetails ??
+      (_, _) async => throw StateError('Unexpected details'),
+  startTrip: startTrip ?? (_, _) async => throw StateError('Unexpected start'),
+  readTrip: readTrip ?? (_, _) async => throw StateError('Unexpected resume'),
+  completeTrip:
+      completeTrip ?? (_, _) async => throw StateError('Unexpected completion'),
+);

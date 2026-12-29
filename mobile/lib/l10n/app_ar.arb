@@ -8,5 +8,22 @@
   "noAccess": "لا يمكن لهذا الحساب عرض الرحلات المعيّنة للسائق.",
   "empty": "لا توجد رحلات معيّنة لك.",
   "retry": "حاول مرة أخرى",
-  "more": "عرض المزيد"
+  "more": "عرض المزيد",
+  "tripDetails": "تفاصيل الرحلة",
+  "scheduledStops": "محطات التوقف المجدولة",
+  "tripNotStarted": "لم تبدأ",
+  "tripInProgress": "جارية",
+  "tripCompleted": "مكتملة",
+  "tripCancelled": "ملغاة",
+  "startTrip": "بدء الرحلة",
+  "resumeTrip": "استئناف الرحلة",
+  "completeTrip": "إكمال الرحلة",
+  "refreshTrip": "إعادة تحميل الرحلة",
+  "tripUnavailable": "هذه الرحلة لم تعد متاحة.",
+  "tripOutsideWindow": "يمكن بدء الرحلة فقط خلال فترة البدء المحددة.",
+  "activeTripConflict": "للسائق أو للحافلة رحلة جارية بالفعل.",
+  "tripStateChanged": "تغيّرت حالة الرحلة. أعد تحميلها للاطلاع على الحالة الحالية.",
+  "tripInactive": "الجدول أو المسار أو الحافلة غير نشط.",
+  "tripRequestFailed": "تعذّر تحميل الرحلة أو تحديثها. أعد تحميلها للتحقق من حالتها الحالية.",
+  "overnightStop": "{time} (اليوم التالي)"
 }
