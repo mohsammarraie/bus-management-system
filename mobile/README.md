@@ -1,6 +1,6 @@
 # Bus Management System mobile client
 
-The optional Android driver app in `mobile/` connects to the same Spring Boot and Keycloak services as the web app. Drivers can refresh assignments, view scheduled stops, start or resume a trip, share their location and complete the trip. Passengers follow shared locations in the web app. AppAuth opens the system browser and returns through `io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect`. Access tokens stay in memory. An expired token returns the user to sign-in. Signing out clears the app session and the next sign-in prompts for credentials.
+The Flutter driver app for Android and iOS in `mobile/` connects to the same Spring Boot and Keycloak services as the web app. Drivers can refresh assignments, view scheduled stops, start or resume a trip, share their location and complete the trip. Passengers follow shared locations in the web app. AppAuth opens the system browser and returns through `io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect`. Access tokens stay in memory. An expired token returns the user to sign-in. Signing out clears the app session and the next sign-in prompts for credentials.
 
 Preferences are available from the gear button before and after sign-in. Choose English, German, Arabic (RTL) or Device language, and Light, Dark or System appearance. Both choices are saved on the device and apply across sign-in and app restarts. The selected language is sent to Keycloak at sign-in. The browser manages its own appearance.
 
@@ -39,11 +39,23 @@ flutter run
 
 Sign in with `demo-driver` and `DEMO_USER_PASSWORD` from the root `.env`. Use the refresh button or pull down to load new assignments. Open the seeded trip, select **Start trip** or **Resume trip**, then **Share location**. On the emulator, send a synthetic point from **Extended Controls → Location**. Sign in as `demo-passenger` in a separate web browser session, open **Trips**, and select **View position**. Completing the trip clears the published position.
 
-### Server origin
 
-The Android debug build defaults to `http://localhost:8082`. For another loopback port, forward that port with ADB and pass `--dart-define=BMS_ORIGIN=http://localhost:<port>`. Set `BMS_ORIGIN` to the deployed gateway’s HTTPS origin for release builds or a deployed demo. The gateway must serve both `/api` and `/identity` under that origin.
+## iOS simulator build
 
-### Location sharing
+Use Flutter 3.50.4 and Xcode with an iOS Simulator runtime. Select full Xcode as the active developer directory so Dart native build hooks can find the simulator SDK. From `mobile/`:
+
+```sh
+flutter pub get --enforce-lockfile
+BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ios --simulator --debug --no-pub
+```
+
+The separate [Mobile iOS CI](../.github/workflows/mobile-ios-ci.yml) workflow runs this unsigned build. Its result is reported independently of the Android checks. The environment variable configures Geolocator’s Swift package for while-in-use location. The build outputs `build/ios/iphonesimulator/Runner.app`. To launch it through Flutter, boot an iOS simulator and pass its device ID from `flutter devices` to `BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter run -d <simulator-id>`. The iOS runner registers the same Keycloak callback as Android. Physical-device builds require Xcode signing and an HTTPS `BMS_ORIGIN` for release builds. The simulator can use the local gateway directly on `localhost`.
+
+## Server origin
+
+Debug builds default to `http://localhost:8082`. For another loopback port, update ADB forwarding if running on Android and pass `--dart-define=BMS_ORIGIN=http://localhost:<port>`. Set `BMS_ORIGIN` to the deployed gateway’s HTTPS origin for release builds or a deployed demo. The gateway must serve both `/api` and `/identity` under that origin.
+
+## Location sharing
 
 The app requests location access when the driver taps **Share location**. The trip screen shows the last successful upload time. Sharing stops when the app is backgrounded or the device locks, when the driver leaves the trip screen, when the trip ends, or when the session expires. The driver starts sharing again from the active trip after returning or signing in. See the [tracking behavior and screen-off design](../docs/live-tracking-api.md#flutter-driver).
 
@@ -53,7 +65,7 @@ The public client requires authorization code with S256 PKCE. Spring accepts mob
 
 ## Checks
 
-From `mobile/`, run the same checks as [Mobile CI](../.github/workflows/mobile-ci.yml):
+From `mobile/`, run the shared Flutter checks and Android build from [Mobile CI](../.github/workflows/mobile-ci.yml):
 
 ```sh
 flutter pub get --enforce-lockfile
