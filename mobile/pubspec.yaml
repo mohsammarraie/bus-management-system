@@ -15,6 +15,7 @@ dependencies:
   intl: any
   material_ui: ^1.14.0
   shared_preferences: ^2.5.6
+  geolocator: ^14.2.0
 
 dev_dependencies:
   flutter_test:

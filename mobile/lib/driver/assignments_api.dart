@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'tracking/driver_location.dart';
+
 typedef Assignment = ({int id, String route, String bus, DateTime serviceDate});
 typedef AssignmentPage = ({List<Assignment> rows, bool hasMore});
 
@@ -84,6 +86,19 @@ class AssignmentsApi {
   Future<Trip> complete(String token, int id) async =>
       _trip(await _request(token, 'POST', '$_trips/$id/complete'));
 
+  Future<void> publishLocation(
+    String token,
+    int tripId,
+    DriverLocation location,
+  ) async {
+    await _request(
+      token,
+      'POST',
+      '$_trips/$tripId/locations',
+      body: location.toJson(),
+    );
+  }
+
   Assignment _assignment(Map<String, dynamic> row) => (
     id: row['id'] as int,
     route: row['routeCode'] as String,
@@ -99,6 +114,7 @@ class AssignmentsApi {
     String method,
     String path, {
     Map<String, String>? query,
+    Map<String, Object>? body,
   }) async {
     final uri = origin.replace(path: path, queryParameters: query);
     final client = HttpClient()
@@ -107,17 +123,21 @@ class AssignmentsApi {
       final request = await client.openUrl(method, uri);
       request.followRedirects = false;
       request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
+      if (body != null) {
+        request.headers.contentType = ContentType.json;
+        request.write(jsonEncode(body));
+      }
       final response = await request.close().timeout(
         const Duration(seconds: 15),
       );
-      final body = await response
+      final responseBody = await response
           .transform(utf8.decoder)
           .join()
           .timeout(const Duration(seconds: 15));
       if (response.statusCode != HttpStatus.ok) {
         String? code;
         try {
-          final problem = jsonDecode(body);
+          final problem = jsonDecode(responseBody);
           if (problem is Map<String, dynamic> && problem['code'] is String) {
             code = problem['code'] as String;
           }
@@ -126,7 +146,7 @@ class AssignmentsApi {
         }
         throw AssignmentRequestFailed(response.statusCode, code: code);
       }
-      return jsonDecode(body) as Map<String, dynamic>;
+      return jsonDecode(responseBody) as Map<String, dynamic>;
     } finally {
       client.close(force: true);
     }

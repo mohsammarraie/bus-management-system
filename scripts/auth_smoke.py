@@ -5,6 +5,7 @@ import json
 import re
 import secrets
 import uuid
+from datetime import datetime, timezone
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 from urllib.request import Request
@@ -192,9 +193,10 @@ def verify_mobile_trips(base, password, booking_id):
         assert status == 200, f'Mobile token exchange failed: HTTP {status}'
         return json.loads(body)
 
-    def call(path, token, *, method='GET', expected=200, session=None):
+    def call(path, token, *, method='GET', expected=200, session=None, payload=None):
         client = session or LocalDemoSession(base)
-        status, body, _ = client.send(path, headers={'Authorization': 'Bearer ' + token}, method=method)
+        status, body, _ = client.send(path, headers={'Authorization': 'Bearer ' + token},
+                                      json_body=payload, method=method)
         assert status == expected, f'{method} {path}: expected HTTP {expected}, got {status}'
         return json.loads(body) if expected == 200 else None
 
@@ -217,7 +219,31 @@ def verify_mobile_trips(base, password, booking_id):
     assert call(start_path, driver['access_token'], method='POST')['id'] == started['id']
     trip_path = f'/api/v1/driver/trips/{started["id"]}'
     assert call(trip_path, driver['access_token'])['assignmentId'] == booking_id
+    location_path = trip_path + '/locations'
+    passenger_path = '/api/v1/passenger/trips/' + str(started['id']) + '/locations/latest'
+    sample = dict(latitude=52.52, longitude=13.405, accuracyMeters=8,
+                  capturedAt=datetime.now(timezone.utc).isoformat())
+    passenger_browser = LocalDemoSession(base)
+    passenger_browser.login('demo-passenger', password)
+
+    def passenger_location():
+        status, body, _ = passenger_browser.send(passenger_path)
+        assert status == 200
+        return json.loads(body)
+
+    assert passenger_location()['locationState'] == 'AWAITING_POSITION'
+    assert browser_driver.send(location_path, json_body=sample)[0] == 403
+    call(location_path, passenger['access_token'], method='POST', expected=403, payload=sample)
+    call(location_path, driver['id_token'], method='POST', expected=401, payload=sample)
+    call('/api/v1/driver/trips/999999999/locations', driver['access_token'],
+         method='POST', expected=404, payload=sample)
+    published = call(location_path, driver['access_token'], method='POST', payload=sample)
+    observed = passenger_location()
+    assert observed['locationState'] == 'FRESH' and observed['position'] == published
     call(trip_path + '/cancel', driver['access_token'], method='POST', expected=403)
     assert call(trip_path + '/complete', driver['access_token'], method='POST')['status'] == 'COMPLETED'
     assert call(booking_path, driver['access_token'])['assignment']['tripStatus'] == 'COMPLETED'
-    print('PASS: mobile Keycloak PKCE, bearer trip lifecycle and browser CSRF boundaries')
+    call(location_path, driver['access_token'], method='POST', expected=409, payload=sample)
+    ended = passenger_location()
+    assert ended['locationState'] == 'TRIP_ENDED' and ended['position'] is None
+    print('PASS: mobile Keycloak PKCE, trip and location writes, passenger visibility and browser CSRF')

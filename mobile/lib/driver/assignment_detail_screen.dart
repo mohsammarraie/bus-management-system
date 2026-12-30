@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import 'assignments_api.dart';
+import 'tracking/driver_location.dart';
+import 'tracking/location_sharing.dart';
+import 'tracking/location_source.dart';
+import 'trip_detail_sections.dart';
 
 class AssignmentDetailScreen extends StatefulWidget {
   const AssignmentDetailScreen({
@@ -10,6 +14,8 @@ class AssignmentDetailScreen extends StatefulWidget {
     required this.startTrip,
     required this.readTrip,
     required this.completeTrip,
+    required this.publishLocation,
+    required this.locationSource,
     required this.onSessionExpired,
   });
 
@@ -17,6 +23,8 @@ class AssignmentDetailScreen extends StatefulWidget {
   final Future<Trip> Function() startTrip;
   final Future<Trip> Function(int) readTrip;
   final Future<Trip> Function(int) completeTrip;
+  final Future<void> Function(int, DriverLocation) publishLocation;
+  final LocationSource locationSource;
   final VoidCallback onSessionExpired;
 
   @override
@@ -29,11 +37,41 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
   bool _busy = false;
   bool _openedTrip = false;
   String? _error;
+  late final LocationSharing _sharing;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _sharing = LocationSharing(
+      source: widget.locationSource,
+      publish: (location) => widget.publishLocation(_trip!.id, location),
+      onSessionExpired: widget.onSessionExpired,
+    );
+    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null) _onLifecycleChange(state);
     _load();
+  }
+
+  void _onLifecycleChange(AppLifecycleState state) {
+    _sharing.setVisible(state == AppLifecycleState.resumed);
+    switch (state) {
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        if (_sharing.enabled) _sharing.stop(SharingStatus.paused);
+      case AppLifecycleState.resumed:
+      case AppLifecycleState.inactive:
+        break;
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _sharing.dispose();
+    super.dispose();
   }
 
   Future<void> _load() => _run(() async {
@@ -57,6 +95,7 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
 
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
+    if (_sharing.status != SharingStatus.off) _sharing.stop();
     setState(() {
       _busy = true;
       _error = null;
@@ -89,83 +128,98 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
     final details = _details;
     final trip = _trip;
     final error = _error;
-    final status = switch (trip?.status) {
-      TripStatus.inProgress => labels.tripInProgress,
-      TripStatus.completed => labels.tripCompleted,
-      TripStatus.cancelled => labels.tripCancelled,
-      null => labels.tripNotStarted,
-    };
     return Scaffold(
       appBar: AppBar(title: Text(labels.tripDetails)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (_busy) const LinearProgressIndicator(),
-          if (error != null) ...[
-            Semantics(
-              liveRegion: true,
-              child: Text(_errorMessage(labels, error)),
-            ),
-            OutlinedButton(
-              onPressed: _busy ? null : _load,
-              child: Text(labels.refreshTrip),
-            ),
+          if (_busy) ...[
+            const LinearProgressIndicator(),
+            const SizedBox(height: 12),
           ],
           if (details != null) ...[
-            ListTile(
-              title: Text(
-                details.assignment.route,
-                textDirection: TextDirection.ltr,
-              ),
-              subtitle: Text(
-                details.assignment.bus,
-                textDirection: TextDirection.ltr,
-              ),
-              trailing: Text(
-                MaterialLocalizations.of(context)
-                    .formatCompactDate(details.assignment.serviceDate),
-              ),
+            TripSummary(assignment: details.assignment, status: trip?.status),
+            const SizedBox(height: 12),
+          ],
+          if (error != null) ...[
+            TripProblem(
+              title: details == null
+                  ? labels.tripLoadErrorTitle
+                  : labels.tripActionErrorTitle,
+              message: _errorMessage(labels, error),
+              onReload: _busy ? null : _load,
             ),
-            Semantics(liveRegion: true, child: Text(status)),
-            if (error == null)
-              if (trip == null)
-                FilledButton(
-                  onPressed: _busy ? null : () => _open(widget.startTrip),
-                  child: Text(labels.startTrip),
-                )
-              else if (trip.status == TripStatus.inProgress)
-                FilledButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _open(
-                          () => _openedTrip
-                              ? widget.completeTrip(trip.id)
-                              : widget.readTrip(trip.id),
-                        ),
-                  child: Text(
-                    _openedTrip ? labels.completeTrip : labels.resumeTrip,
-                  ),
-                ),
-            Semantics(header: true, child: Text(labels.scheduledStops)),
-            Text(details.timeZone, textDirection: TextDirection.ltr),
-            for (final stop in details.stops)
-              ListTile(
-                title: Text(
-                  stop.names[Localizations.localeOf(context).languageCode]
-                          as String? ??
-                      stop.names['en'] as String,
-                ),
-                subtitle: Text(
-                  stop.dayOffset == 0
-                      ? stop.time
-                      : labels.overnightStop(stop.time),
+            const SizedBox(height: 12),
+          ],
+          if (details != null) ...[
+            if (error == null &&
+                (trip == null || trip.status == TripStatus.inProgress)) ...[
+              FilledButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () {
+                        if (trip == null) {
+                          _open(widget.startTrip);
+                        } else {
+                          _open(
+                            () => _openedTrip
+                                ? widget.completeTrip(trip.id)
+                                : widget.readTrip(trip.id),
+                          );
+                        }
+                      },
+                icon: Icon(_openedTrip ? Icons.check : Icons.play_arrow),
+                label: Text(
+                  trip == null
+                      ? labels.startTrip
+                      : _openedTrip
+                      ? labels.completeTrip
+                      : labels.resumeTrip,
                 ),
               ),
+              const SizedBox(height: 12),
+            ],
+            if (_openedTrip &&
+                trip?.status == TripStatus.inProgress &&
+                error == null) ...[
+              TripSharingCard(
+                sharing: _sharing,
+                message: (status) => _sharingMessage(labels, status),
+                onReload: _busy ? null : _load,
+                onToggle: _busy ? null : _toggleSharing,
+              ),
+              const SizedBox(height: 12),
+            ],
+            TripTimetable(details: details),
           ],
         ],
       ),
     );
   }
+
+  void _toggleSharing() {
+    if (_sharing.enabled) {
+      _sharing.stop();
+    } else {
+      _sharing.start();
+    }
+  }
+
+  String _sharingMessage(AppLocalizations labels, SharingStatus status) =>
+      switch (status) {
+        SharingStatus.off => labels.sharingOff,
+        SharingStatus.paused => labels.sharingPaused,
+        SharingStatus.requesting => labels.sharingRequesting,
+        SharingStatus.awaitingFix => labels.sharingWaiting,
+        SharingStatus.sharing => labels.sharingActive,
+        SharingStatus.stale => labels.sharingStale,
+        SharingStatus.offline => labels.sharingOffline,
+        SharingStatus.denied => labels.sharingDenied,
+        SharingStatus.deniedForever => labels.sharingDeniedForever,
+        SharingStatus.serviceOff => labels.sharingServiceOff,
+        SharingStatus.unavailable => labels.sharingUnavailable,
+        SharingStatus.tripUnavailable => labels.sharingTripUnavailable,
+      };
 
   String _errorMessage(AppLocalizations labels, String error) =>
       switch (error) {
