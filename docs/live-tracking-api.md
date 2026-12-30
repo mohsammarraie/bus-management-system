@@ -1,6 +1,6 @@
 # Live tracking API
 
-The application session authenticates all requests. Driver writes also require the `X-XSRF-TOKEN` header. Successful tracking responses use `Cache-Control: no-store`.
+Browser requests use the application session. Browser driver writes also require the `X-XSRF-TOKEN` header. The Android app sends `Authorization: Bearer <access-token>` on the driver upload endpoint. Spring checks the DRIVER role and trip ownership for either client. Successful tracking responses use `Cache-Control: no-store`.
 
 | Role | Request | Result |
 |---|---|---|
@@ -31,15 +31,28 @@ A trip can accept a new position at most every five seconds. An identical retry 
 Flyway V6 adds one position slot per trip. Upload and trip closure share a row lock. Completing or cancelling a trip removes its stored position in the same transaction and removes the trip from the active list. Replay and location history are outside this slice.
 
 - **400** `VALIDATION_FAILED`, `INVALID_REQUEST`, `LOCATION_TIMESTAMP_INVALID`
-- **401/403** Missing session, role, or CSRF header
+- **401** Invalid or expired mobile bearer token, or an unauthenticated browser request that passes the CSRF check
+- **403** Missing role or missing or invalid CSRF token for a browser write
 - **404** `TRIP_NOT_FOUND` for an unknown trip or a driver upload to someone else's trip
 - **409** `LOCATION_TRIP_ENDED`, `LOCATION_OUT_OF_ORDER`, `LOCATION_SAMPLE_CONFLICT`
 - **429** `LOCATION_RATE_LIMITED`, with `Retry-After: 5`
 
-## Angular demo
+## Angular driver
 
 Start a [seeded trip](scheduling-api.md#start-a-demo-trip), open **Trip details** as `demo-driver`, and select **Share location**. Allow location access in the browser. Use localhost or HTTPS. The app waits for a fix accurate to 100 metres and sends at most one update every 5.2 seconds. It pauses in background tabs or offline, and stops on denial, sign-out, explicit stop, or trip closure. After a reload, choose **Share location** again.
 
-Sign in as `demo-passenger` in a separate browser profile, open **Trips**, and select **View position**. The selected trip survives a reload. The view polls every five seconds, slows down on errors, and stops polling when closed or when the trip ends. After sharing stops, the passenger sees the last position until it becomes stale.
+## Passenger web map
+
+Sign in as `demo-passenger` in a separate browser profile, open **Trips**, and select **View position**. The selected trip survives a reload. The view polls every five seconds, slows down on errors, and stops polling when closed or when the trip ends. After sharing stops, the map marks the last position stale once its capture time reaches 30 seconds. When the trip ends, the position is removed.
 
 Leaflet uses attributed OpenStreetMap tiles for low-volume demos. The browser requests tiles for the viewed map area. Automated checks substitute local tiles and synthetic positions. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+
+## Flutter driver
+
+Start or resume an active trip, choose **Share location**, and allow precise location while using the app. Updates require a recent fix accurate to 100 metres and are spaced at least 5.2 seconds apart. The app shows the last successful upload time. If the connection drops, it waits for a new fix and does not queue a location history. The same [passenger web map](#passenger-web-map) receives positions from either driver client. [Android setup and demo](../mobile/README.md#local-android-demo)
+
+Sharing is scoped to the visible trip screen. Locking the phone, switching apps, leaving the screen, completing the trip or losing the session stops sharing. The driver can reopen or resume an active trip and choose **Share location** again.
+
+### Screen-off sharing
+
+The first version uses foreground-only capture so the driver controls sharing from the active trip screen. Screen-off tracking would be a separate feature using a driver-started Android location foreground service with an ongoing notification and a **Stop sharing** action. It could reuse the current upload API and passenger map. It would also need to handle token expiry, connectivity loss, battery use and cleanup when the trip ends, with testing on physical phones. [Android location foreground services](https://developer.android.com/develop/background-work/services/fgs/service-types#location)

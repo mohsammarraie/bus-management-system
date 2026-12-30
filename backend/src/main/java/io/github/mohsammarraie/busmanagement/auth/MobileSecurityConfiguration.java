@@ -33,7 +33,8 @@ class MobileSecurityConfiguration {
                 path.matcher(HttpMethod.GET, "/api/v1/driver/assignments/{id}"),
                 path.matcher(HttpMethod.POST, "/api/v1/driver/assignments/{id}/trips"),
                 path.matcher(HttpMethod.GET, "/api/v1/driver/trips/{id}"),
-                path.matcher(HttpMethod.POST, "/api/v1/driver/trips/{id}/complete"));
+                path.matcher(HttpMethod.POST, "/api/v1/driver/trips/{id}/complete"),
+                path.matcher(HttpMethod.POST, "/api/v1/driver/trips/{id}/locations"));
         var explicitAuthorization = new AndRequestMatcher(mobileEndpoints,
                 request -> request.getHeader(HttpHeaders.AUTHORIZATION) != null);
         var decoder = NimbusJwtDecoder.withJwkSetUri(

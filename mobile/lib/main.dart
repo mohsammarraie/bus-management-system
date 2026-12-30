@@ -22,6 +22,7 @@ Future<void> main() async {
       startTrip: assignments.start,
       readTrip: assignments.trip,
       completeTrip: assignments.complete,
+      publishLocation: assignments.publishLocation,
     ),
   );
 }

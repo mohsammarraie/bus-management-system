@@ -1,6 +1,6 @@
 # Bus Management System mobile client
 
-Android driver companion. Drivers sign in with Keycloak, open an assignment and start, resume or complete its trip. AppAuth opens the system browser and returns through `io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect`. Access tokens stay in memory. An expired token returns the user to sign-in. Signing out clears the app session and the next sign-in prompts for credentials.
+The optional Android driver app in `mobile/` connects to the same Spring Boot and Keycloak services as the web app. Drivers can refresh assignments, view scheduled stops, start or resume a trip, share their location and complete the trip. Passengers follow shared locations in the web app. AppAuth opens the system browser and returns through `io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect`. Access tokens stay in memory. An expired token returns the user to sign-in. Signing out clears the app session and the next sign-in prompts for credentials.
 
 Preferences are available from the gear button before and after sign-in. Choose English, German, Arabic (RTL) or Device language, and Light, Dark or System appearance. Both choices are saved on the device and apply across sign-in and app restarts. The selected language is sent to Keycloak at sign-in. The browser manages its own appearance.
 
@@ -10,7 +10,8 @@ Preferences are available from the gear button before and after sign-in. Choose 
 - `lib/app.dart` owns the in-memory session, theme and localization. It switches between sign-in and the driver screen.
 - `lib/preferences/` holds local language and appearance settings and their screen.
 - `lib/auth/` handles Keycloak sign-in and its loading, cancellation and retry states.
-- `lib/driver/` handles the assignments API and screen. The screen owns pagination and errors. A 401 clears the app session and returns to sign-in. Future trip screens can share that session, and a passenger feature can reuse the sign-in screen.
+- `lib/driver/` handles assignments, trip details and lifecycle actions. The list and details share the route, bus and service date widget.
+- `lib/driver/tracking/` handles location permission, captures fixes and manages sharing while the trip screen is visible.
 
 ## Local Android demo
 
@@ -26,7 +27,7 @@ python3 scripts/seed-demo-trip.py
 
 A fresh realm imports the mobile client. Existing realms skip startup import. For an existing realm, import the `bus-management-mobile` client object from `infra/keycloak/bus-management-realm.json` in the Keycloak admin console. In its dedicated client scope, use **Scope → Assign role** to assign the existing `bus-management` client roles DRIVER and PASSENGER to the scope. Keep **Full scope allowed** off. These settings limit which existing role claims the mobile client can receive. Preserve the existing realm, browser client and users.
 
-With Android debugging enabled, forward the gateway port so the phone, system browser and backend agree on the issuer address.
+With Android debugging enabled, forward the gateway port so the device, system browser and backend agree on the issuer address. Reapply the forward when the device reconnects or the emulator restarts. With multiple devices attached, use `adb -s <device-id> reverse tcp:8082 tcp:8082` and `flutter run -d <device-id>`.
 
 ```sh
 adb devices
@@ -36,16 +37,30 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-Sign in with `demo-driver` and the local demo password. Open the seeded assignment and check its ordered stops. Start the trip, go back to the assignments, reopen it to resume, and complete it. Try `demo-passenger` and confirm driver access is denied. If using another loopback gateway port, reverse that port and pass `--dart-define=BMS_ORIGIN=http://localhost:<port>`. Set `BMS_ORIGIN` to an HTTPS origin for release builds. Cleartext is limited to Android debug builds on localhost.
+Sign in with `demo-driver` and `DEMO_USER_PASSWORD` from the root `.env`. Use the refresh button or pull down to load new assignments. Open the seeded trip, select **Start trip** or **Resume trip**, then **Share location**. On the emulator, send a synthetic point from **Extended Controls → Location**. Sign in as `demo-passenger` in a separate web browser session, open **Trips**, and select **View position**. Completing the trip clears the published position.
+
+### Server origin
+
+The Android debug build defaults to `http://localhost:8082`. For another loopback port, forward that port with ADB and pass `--dart-define=BMS_ORIGIN=http://localhost:<port>`. Set `BMS_ORIGIN` to the deployed gateway’s HTTPS origin for release builds or a deployed demo. The gateway must serve both `/api` and `/identity` under that origin.
+
+### Location sharing
+
+The app requests location access when the driver taps **Share location**. The trip screen shows the last successful upload time. Sharing stops when the app is backgrounded or the device locks, when the driver leaves the trip screen, when the trip ends, or when the session expires. The driver starts sharing again from the active trip after returning or signing in. See the [tracking behavior and screen-off design](../docs/live-tracking-api.md#flutter-driver).
 
 ## API boundary
 
-The public client requires authorization code with S256 PKCE. Spring accepts mobile access tokens for assignment list and detail, trip read, start and complete. It validates issuer, signature, expiry, audience, authorized party and DRIVER role. The Keycloak subject identifies the driver for ownership checks. Browser sessions keep their existing CSRF protection. Resume reads current trip state. After a failed request, reload to check the current status before trying an action again.
+The public client requires authorization code with S256 PKCE. Spring accepts mobile access tokens for assignment list and detail, trip read, start, complete and [foreground location publishing](../docs/live-tracking-api.md#flutter-driver). It validates issuer, signature, expiry, audience, authorized party and DRIVER role. The Keycloak subject identifies the driver for ownership checks. Browser sessions keep their existing CSRF protection. Resume reads current trip state. After a failed request, reload to check the current status before trying an action again.
 
 ## Checks
 
+From `mobile/`, run the same checks as [Mobile CI](../.github/workflows/mobile-ci.yml):
+
 ```sh
-flutter analyze
-flutter test
-flutter build apk --debug
+flutter pub get --enforce-lockfile
+dart format --output=none --set-exit-if-changed lib/app.dart lib/auth lib/driver lib/preferences lib/main.dart test
+flutter analyze --no-pub --fatal-infos
+flutter test --no-pub
+flutter build apk --debug --no-pub
 ```
+
+The [Compose smoke test](../scripts/smoke-compose.py) checks mobile bearer uploads and passenger visibility with Keycloak and PostgreSQL. The Android 14 emulator check covered the browser callback and synthetic GPS updates on the passenger map. Physical-device testing over HTTPS is tracked in the [roadmap](../docs/next-steps.md).
