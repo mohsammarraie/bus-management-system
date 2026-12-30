@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'driver_location.dart';
@@ -25,10 +26,18 @@ class LocationSource {
 
   Stream<DriverLocation> positions() =>
       Geolocator.getPositionStream(
-        locationSettings: AndroidSettings(
-          accuracy: LocationAccuracy.high,
-          intervalDuration: const Duration(seconds: 5),
-        ),
+        locationSettings: switch (defaultTargetPlatform) {
+          TargetPlatform.android => AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            intervalDuration: const Duration(seconds: 5),
+          ),
+          TargetPlatform.iOS => AppleSettings(
+            accuracy: LocationAccuracy.high,
+            activityType: ActivityType.automotiveNavigation,
+            allowBackgroundLocationUpdates: false,
+          ),
+          _ => const LocationSettings(accuracy: LocationAccuracy.high),
+        },
       ).map(
         (position) => DriverLocation(
           latitude: position.latitude,

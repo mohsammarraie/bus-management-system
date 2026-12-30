@@ -46,10 +46,10 @@ Use Flutter 3.50.4 and Xcode with an iOS Simulator runtime. Select full Xcode as
 
 ```sh
 flutter pub get --enforce-lockfile
-flutter build ios --simulator --debug --no-pub
+BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ios --simulator --debug --no-pub
 ```
 
-The build outputs `build/ios/iphonesimulator/Runner.app`. To launch it through Flutter, boot an iOS simulator and pass its device ID from `flutter devices` to `flutter run -d <simulator-id>`. The iOS runner registers the same Keycloak callback as Android. Physical-device builds require Xcode signing and an HTTPS `BMS_ORIGIN` for release builds. The simulator can use the local gateway directly on `localhost`.
+The macOS CI job runs this unsigned build. The environment variable configures Geolocator’s Swift package for while-in-use location. The build outputs `build/ios/iphonesimulator/Runner.app`. To launch it through Flutter, boot an iOS simulator and pass its device ID from `flutter devices` to `BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter run -d <simulator-id>`. The iOS runner registers the same Keycloak callback as Android. Physical-device builds require Xcode signing and an HTTPS `BMS_ORIGIN` for release builds. The simulator can use the local gateway directly on `localhost`.
 
 ## Server origin
 
@@ -65,7 +65,7 @@ The public client requires authorization code with S256 PKCE. Spring accepts mob
 
 ## Checks
 
-From `mobile/`, run the same checks as [Mobile CI](../.github/workflows/mobile-ci.yml):
+From `mobile/`, run the shared Flutter checks and Android build from [Mobile CI](../.github/workflows/mobile-ci.yml):
 
 ```sh
 flutter pub get --enforce-lockfile
