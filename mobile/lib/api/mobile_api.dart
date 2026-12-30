@@ -43,7 +43,11 @@ class MobileApi {
         }
         throw ApiRequestFailed(response.statusCode, code: code);
       }
-      return jsonDecode(responseBody) as Map<String, dynamic>;
+      final payload = jsonDecode(responseBody);
+      if (payload is! Map<String, dynamic>) {
+        throw const FormatException('Expected an API response object');
+      }
+      return payload;
     } finally {
       client.close(force: true);
     }

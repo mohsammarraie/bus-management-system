@@ -9,11 +9,13 @@ class PassengerTripsScreen extends StatelessWidget {
     super.key,
     required this.loadPage,
     required this.onSignOut,
+    required this.onOpenTrip,
     required this.onOpenPreferences,
   });
 
   final Future<PassengerTripPage> Function(int) loadPage;
   final VoidCallback onSignOut;
+  final void Function(BuildContext, PassengerTrip) onOpenTrip;
   final void Function(BuildContext) onOpenPreferences;
 
   @override
@@ -36,12 +38,20 @@ class PassengerTripsScreen extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerLow,
         child: ListTile(
           leading: const Icon(Icons.directions_bus_outlined),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => onOpenTrip(context, trip),
           title: Text(
             trip.destination[language] ?? trip.destination['en'] ?? trip.route,
           ),
-          subtitle: Text(
-            '${trip.route} · ${trip.bus}',
-            textDirection: TextDirection.ltr,
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${trip.route} · ${trip.bus}',
+                textDirection: TextDirection.ltr,
+              ),
+              Text(labels.viewBusLocation),
+            ],
           ),
         ),
       ),

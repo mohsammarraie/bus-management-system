@@ -242,7 +242,12 @@ def verify_mobile_trips(base, password, booking_id):
         assert status == 200
         return json.loads(body)
 
-    assert passenger_location()['locationState'] == 'AWAITING_POSITION'
+    awaiting = passenger_location()
+    assert awaiting['locationState'] == 'AWAITING_POSITION'
+    assert call(passenger_path, passenger['access_token']) == awaiting
+    call(passenger_path, driver['access_token'], expected=403)
+    call(passenger_path, passenger['id_token'], expected=401)
+    call(active_trips_path + '/999999999/locations/latest', passenger['access_token'], expected=404)
     assert browser_driver.send(location_path, json_body=sample)[0] == 403
     call(location_path, passenger['access_token'], method='POST', expected=403, payload=sample)
     call(location_path, driver['id_token'], method='POST', expected=401, payload=sample)
@@ -251,12 +256,14 @@ def verify_mobile_trips(base, password, booking_id):
     published = call(location_path, driver['access_token'], method='POST', payload=sample)
     observed = passenger_location()
     assert observed['locationState'] == 'FRESH' and observed['position'] == published
+    assert call(passenger_path, passenger['access_token']) == observed
     call(trip_path + '/cancel', driver['access_token'], method='POST', expected=403)
     assert call(trip_path + '/complete', driver['access_token'], method='POST')['status'] == 'COMPLETED'
     assert call(booking_path, driver['access_token'])['assignment']['tripStatus'] == 'COMPLETED'
     call(location_path, driver['access_token'], method='POST', expected=409, payload=sample)
     ended = passenger_location()
     assert ended['locationState'] == 'TRIP_ENDED' and ended['position'] is None
+    assert call(passenger_path, passenger['access_token']) == ended
     assert call(active_trips_path, passenger['access_token'])['content'] == []
-    print('PASS: mobile account roles, passenger active-trip reads, and cross-role restrictions')
+    print('PASS: mobile account roles, passenger list and latest-position reads, and cross-role restrictions')
     print('PASS: mobile Keycloak PKCE, trip and location writes, passenger visibility and browser CSRF')

@@ -59,5 +59,16 @@
   "passengerTripsLoadFailed": "تعذّر تحميل الرحلات النشطة.",
   "passengerTripsNoAccess": "لا يمكن لهذا الحساب عرض رحلات الركاب.",
   "noPassengerTrips": "لا توجد رحلات نشطة.",
-  "mobileRoleRequired": "سجّل الدخول إلى تطبيق الهاتف باستخدام حساب سائق أو راكب."
+  "mobileRoleRequired": "سجّل الدخول إلى تطبيق الهاتف باستخدام حساب سائق أو راكب.",
+  "viewBusLocation": "عرض موقع الحافلة",
+  "checkingBusLocation": "جارٍ التحقق من موقع الحافلة…",
+  "awaitingBusLocation": "في انتظار مشاركة السائق للموقع.",
+  "liveBusLocation": "الموقع المباشر للحافلة",
+  "staleBusLocation": "يُعرض آخر موقع معروف. بانتظار التحديث.",
+  "busTripEnded": "انتهت هذه الرحلة.",
+  "busLocationOffline": "تعذّر تحديث موقع الحافلة. ستتم إعادة المحاولة…",
+  "busLocationUnavailable": "هذه الرحلة لم تعد متاحة.",
+  "lastBusPosition": "آخر موقع مسجّل عند {time}",
+  "busPositionMap": "خريطة تعرض موقع الحافلة",
+  "centerBusOnMap": "توسيط الخريطة على الحافلة"
 }

@@ -142,7 +142,7 @@ public class OpenApiConfiguration {
                         if (conflicts != null) operation.getResponses().addApiResponse("409", problem(conflicts));
                     }
                     operation.setSecurity(List.of(security));
-                    if (path.equals("/api/v1/passenger/trips") && method == PathItem.HttpMethod.GET) {
+                    if (resource.equals("PASSENGER_TRACKING") && method == PathItem.HttpMethod.GET) {
                         operation.setSecurity(List.of(security, new SecurityRequirement().addList("mobileBearer")));
                     }
                 });

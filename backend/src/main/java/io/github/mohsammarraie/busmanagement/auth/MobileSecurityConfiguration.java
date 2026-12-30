@@ -29,7 +29,9 @@ class MobileSecurityConfiguration {
     SecurityFilterChain mobile(HttpSecurity http, AuthProperties properties) throws Exception {
         var path = PathPatternRequestMatcher.withDefaults();
         var mobileAccount = path.matcher(HttpMethod.GET, "/api/auth/mobile/me");
-        var passengerTrips = path.matcher(HttpMethod.GET, "/api/v1/passenger/trips");
+        var passengerTrips = new OrRequestMatcher(
+                path.matcher(HttpMethod.GET, "/api/v1/passenger/trips"),
+                path.matcher(HttpMethod.GET, "/api/v1/passenger/trips/{id}/locations/latest"));
         var driverTrips = new OrRequestMatcher(
                 path.matcher(HttpMethod.GET, "/api/v1/driver/assignments"),
                 path.matcher(HttpMethod.GET, "/api/v1/driver/assignments/{id}"),
