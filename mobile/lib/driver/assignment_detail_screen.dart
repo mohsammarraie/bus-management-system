@@ -18,6 +18,7 @@ class AssignmentDetailScreen extends StatefulWidget {
     required this.publishLocation,
     required this.locationSource,
     required this.onSessionExpired,
+    this.resumeOnOpen = false,
   });
 
   final Future<AssignmentDetails> Function() loadDetails;
@@ -27,6 +28,7 @@ class AssignmentDetailScreen extends StatefulWidget {
   final Future<void> Function(int, DriverLocation) publishLocation;
   final LocationSource locationSource;
   final VoidCallback onSessionExpired;
+  final bool resumeOnOpen;
 
   @override
   State<AssignmentDetailScreen> createState() => _AssignmentDetailScreenState();
@@ -52,7 +54,7 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycleChange);
     final state = WidgetsBinding.instance.lifecycleState;
     if (state != null) _onLifecycleChange(state);
-    _load();
+    _load(resume: widget.resumeOnOpen);
   }
 
   void _onLifecycleChange(AppLifecycleState state) {
@@ -75,13 +77,13 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
     super.dispose();
   }
 
-  Future<void> _load() => _run(() async {
+  Future<void> _load({bool resume = false}) => _run(() async {
     final details = await widget.loadDetails();
     if (!mounted) return;
     setState(() {
       _details = details;
       _trip = details.trip;
-      _openedTrip = false;
+      _openedTrip = resume && details.trip?.status == TripStatus.inProgress;
     });
   });
 

@@ -1,6 +1,5 @@
 package io.github.mohsammarraie.busmanagement.trips.api;
 
-import io.github.mohsammarraie.busmanagement.scheduling.api.ScheduleModels.Assignment;
 import io.github.mohsammarraie.busmanagement.scheduling.api.ScheduleModels.Page;
 import io.github.mohsammarraie.busmanagement.trips.api.TripModels.*;
 import io.github.mohsammarraie.busmanagement.trips.application.TripService;
@@ -37,8 +36,8 @@ public class TripController {
     }
 
     @GetMapping("/driver/assignments")
-    @Operation(summary = "List your dated bookings, optionally filtered by service date")
-    public Page<Assignment> assignments(
+    @Operation(summary = "List your dated bookings in status priority order, optionally filtered by service date")
+    public Page<DriverAssignmentRow> assignments(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate serviceDate,
             @RequestParam(defaultValue = "0") @Min(0) @Max(10000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {

@@ -15,7 +15,7 @@ class PassengerTripsScreen extends StatelessWidget {
 
   final Future<PassengerTripPage> Function(int) loadPage;
   final VoidCallback onSignOut;
-  final void Function(BuildContext, PassengerTrip) onOpenTrip;
+  final Future<void> Function(BuildContext, PassengerTrip) onOpenTrip;
   final void Function(BuildContext) onOpenPreferences;
 
   @override
@@ -31,7 +31,8 @@ class PassengerTripsScreen extends StatelessWidget {
       loadPage: loadPage,
       onSignOut: onSignOut,
       onOpenPreferences: onOpenPreferences,
-      buildTrip: (context, trip, _) => Card(
+      onOpenTrip: onOpenTrip,
+      buildTrip: (context, trip, open) => Card(
         key: ValueKey(trip.id),
         margin: const EdgeInsets.only(bottom: 12),
         elevation: 0,
@@ -39,7 +40,7 @@ class PassengerTripsScreen extends StatelessWidget {
         child: ListTile(
           leading: const Icon(Icons.directions_bus_outlined),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => onOpenTrip(context, trip),
+          onTap: open,
           title: Text(
             trip.destination[language] ?? trip.destination['en'] ?? trip.route,
           ),

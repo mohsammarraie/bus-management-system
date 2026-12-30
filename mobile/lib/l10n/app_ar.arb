@@ -70,5 +70,8 @@
   "busLocationUnavailable": "هذه الرحلة لم تعد متاحة.",
   "lastBusPosition": "آخر موقع مسجّل عند {time}",
   "busPositionMap": "خريطة تعرض موقع الحافلة",
-  "centerBusOnMap": "توسيط الخريطة على الحافلة"
+  "centerBusOnMap": "توسيط الخريطة على الحافلة",
+  "assignmentReady": "جاهزة للبدء",
+  "assignmentUpcoming": "قادمة",
+  "assignmentMissed": "فات موعدها"
 }

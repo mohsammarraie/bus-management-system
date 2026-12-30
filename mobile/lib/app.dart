@@ -111,7 +111,7 @@ class _BusManagementAppState extends State<BusManagementApp> {
           ? PassengerTripsScreen(
               loadPage: (page) => widget.listPassengerTrips(token, page),
               onOpenTrip: (context, trip) {
-                Navigator.of(context).push(
+                return Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => PassengerLiveMapScreen(
                       trip: trip,
@@ -129,11 +129,14 @@ class _BusManagementAppState extends State<BusManagementApp> {
               loadPage: (page) => widget.listAssignments(token, page),
               onSignOut: _signOut,
               onOpenPreferences: _openPreferences,
-              onOpenAssignment: (context, id) {
-                Navigator.of(context).push(
+              onOpenAssignment: (context, assignment) {
+                final id = assignment.id;
+                return Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => AssignmentDetailScreen(
                       loadDetails: () => widget.assignmentDetails(token, id),
+                      resumeOnOpen:
+                          assignment.status == AssignmentStatus.inProgress,
                       startTrip: () => widget.startTrip(token, id),
                       readTrip: (id) => widget.readTrip(token, id),
                       completeTrip: (id) => widget.completeTrip(token, id),

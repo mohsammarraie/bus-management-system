@@ -21,6 +21,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -288,6 +289,56 @@ class TripLifecycleIntegrationTests {
         mvc.perform(get(latestLocation(trip)).with(PASSENGER))
                 .andExpect(jsonPath("$.tripStatus").value("CANCELLED"))
                 .andExpect(jsonPath("$.position").isEmpty());
+    }
+
+    @Test
+    void driverAssignmentPriorityAppliesBeforePaginationAndRespectsStartWindow() throws Exception {
+        long driver = register(DRIVER);
+        long cancelled = booking(bus, "19:00", "19:25", 0);
+        long missed = booking(bus, "19:30", "19:55", 0);
+        long completed = booking(bus, "20:00", "20:25", 0);
+        long active = booking(bus, "20:30", "21:00", 0);
+        long ready = booking(bus, "22:00", "22:30", 0);
+        long upcoming = booking(bus, "22:40", "23:00", 0);
+        long later = booking(bus, "23:10", "23:30", 0);
+        for (long booking : List.of(cancelled, missed, completed, active, ready, upcoming, later)) {
+            assign(booking, driver, 0).andExpect(status().isOk());
+        }
+        time("2027-01-15T18:00:00Z");
+        long cancelledTrip = start(cancelled, DRIVER);
+        mvc.perform(write(post(TRIPS + "/" + cancelledTrip + "/cancel"), DRIVER)).andExpect(status().isOk());
+        time("2027-01-15T19:00:00Z");
+        long completedTrip = start(completed, DRIVER);
+        mvc.perform(write(post(TRIPS + "/" + completedTrip + "/complete"), DRIVER)).andExpect(status().isOk());
+        time("2027-01-15T19:30:00Z");
+        start(active, DRIVER);
+
+        time("2027-01-15T20:30:00Z");
+        mvc.perform(get(ASSIGNMENTS).with(DRIVER).param("size", "1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(7))
+                .andExpect(jsonPath("$.content[0].id").value(active))
+                .andExpect(jsonPath("$.content[0].assignmentStatus").value("IN_PROGRESS"));
+        var secondPage = driverAssignments(get(ASSIGNMENTS).param("size", "3").param("page", "1"));
+        assertThat(secondPage.stream().map(row -> row.path("id").asLong()).toList())
+                .containsExactly(later, completed, missed);
+
+        var rows = driverAssignments(get(ASSIGNMENTS));
+        assertThat(rows.stream().map(row -> row.path("id").asLong()).toList())
+                .containsExactly(active, ready, upcoming, later, completed, missed, cancelled);
+        assertThat(rows.stream().map(row -> row.path("assignmentStatus").asString()).toList())
+                .containsExactly("IN_PROGRESS", "READY_TO_START", "UPCOMING", "UPCOMING", "COMPLETED", "MISSED", "CANCELLED");
+
+        time("2027-01-15T21:30:00Z");
+        var afterEnd = driverAssignments(get(ASSIGNMENTS));
+        assertThat(afterEnd.getFirst().path("id").asLong()).isEqualTo(active);
+        assertThat(afterEnd.stream().filter(row -> row.path("id").asLong() == ready)
+                .map(row -> row.path("assignmentStatus").asString()).toList()).containsExactly("MISSED");
+    }
+
+    private List<JsonNode> driverAssignments(MockHttpServletRequestBuilder request)
+            throws Exception {
+        var response = mvc.perform(request.with(DRIVER)).andExpect(status().isOk()).andReturn().getResponse();
+        return List.copyOf(json.readTree(response.getContentAsString()).path("content").values());
     }
 
     private long trackingTrip() throws Exception {

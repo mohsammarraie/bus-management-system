@@ -3,11 +3,15 @@ package io.github.mohsammarraie.busmanagement.scheduling.persistence;
 import io.github.mohsammarraie.busmanagement.routing.domain.LocalizedText;
 import io.github.mohsammarraie.busmanagement.scheduling.api.ScheduleModels.*;
 import io.github.mohsammarraie.busmanagement.scheduling.domain.ServiceTimes;
+import io.github.mohsammarraie.busmanagement.trips.api.TripModels.AssignmentStatus;
+import io.github.mohsammarraie.busmanagement.trips.api.TripModels.DriverAssignmentRow;
 import io.github.mohsammarraie.busmanagement.trips.api.TripModels.TripStatus;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -131,6 +135,46 @@ public class SchedulingRepository {
     public void assignDriver(long assignmentId, Long driverId) {
         jdbc.sql("UPDATE " + SCHEMA + "schedule_assignments SET driver_id = ?, version = version + 1 WHERE id = ?")
                 .param(driverId).param(assignmentId).update();
+    }
+
+    public Page<DriverAssignmentRow> driverAssignments(LocalDate date, long driverId, Instant now,
+                                                       Instant latestReadyDeparture, int page, int size) {
+        String where = " WHERE a.driver_id = :driverId" + (date == null ? "" : " AND a.service_date = :date");
+        var list = jdbc.sql("""
+                WITH bookings AS (%s%s), classified AS (
+                    SELECT bookings.*, CASE
+                        WHEN trip_status IS NOT NULL THEN trip_status
+                        WHEN ends_at <= :now THEN 'MISSED'
+                        WHEN starts_at <= :latestReadyDeparture THEN 'READY_TO_START'
+                        ELSE 'UPCOMING'
+                    END AS assignment_status
+                    FROM bookings
+                )
+                SELECT * FROM classified
+                ORDER BY CASE assignment_status
+                    WHEN 'IN_PROGRESS' THEN 0
+                    WHEN 'READY_TO_START' THEN 1
+                    WHEN 'UPCOMING' THEN 2
+                    WHEN 'CANCELLED' THEN 4
+                    ELSE 3
+                END,
+                CASE WHEN assignment_status IN ('READY_TO_START', 'UPCOMING') THEN starts_at END ASC,
+                starts_at DESC, id DESC
+                LIMIT :size OFFSET :offset
+                """.formatted(ASSIGNMENTS, where))
+                .param("driverId", driverId)
+                .param("now", now.atOffset(ZoneOffset.UTC))
+                .param("latestReadyDeparture", latestReadyDeparture.atOffset(ZoneOffset.UTC))
+                .param("size", size).param("offset", page * size);
+        var count = jdbc.sql("SELECT count(*) FROM " + SCHEMA + "schedule_assignments a" + where)
+                .param("driverId", driverId);
+        if (date != null) {
+            list.param("date", date);
+            count.param("date", date);
+        }
+        var rows = list.query((rs, index) -> new DriverAssignmentRow(toAssignment(rs, index),
+                AssignmentStatus.valueOf(rs.getString("assignment_status")))).list();
+        return Page.of(rows, page, size, count.query(Long.class).single());
     }
 
     public Page<Assignment> assignments(LocalDate date, Long busId, Long driverId, int page, int size) {

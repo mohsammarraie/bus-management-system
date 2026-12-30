@@ -183,7 +183,17 @@ try:
     subprocess.run(['python3', str(ROOT / 'scripts/seed-demo-trip.py'),
                     '--url', 'http://localhost:' + ENV['FRONTEND_PORT']], cwd=ROOT, env=ENV, check=True)
     booking_id = int(sql("SELECT id FROM bus_management.schedule_assignments"))
-    verify_mobile_trips('http://localhost:' + ENV['FRONTEND_PORT'], ENV['DEMO_USER_PASSWORD'], booking_id)
+    # Give the driver an older, unstarted booking so the smoke check catches chronological ordering.
+    older_booking_id = int(sql(f"""
+        INSERT INTO bus_management.schedule_assignments
+            (schedule_id, bus_id, driver_id, service_date, starts_at, ends_at)
+        SELECT schedule_id, bus_id, driver_id, service_date - 1,
+               starts_at - interval '24 hours', ends_at - interval '24 hours'
+        FROM bus_management.schedule_assignments WHERE id = {booking_id}
+        RETURNING id
+    """).splitlines()[0])
+    verify_mobile_trips('http://localhost:' + ENV['FRONTEND_PORT'], ENV['DEMO_USER_PASSWORD'],
+                        booking_id, older_booking_id)
     for service in ['frontend', 'backend']:
         assert compose('exec', '-T', service, 'id', '-u', capture=True).strip() == '10001'
     if args.browser_tests:

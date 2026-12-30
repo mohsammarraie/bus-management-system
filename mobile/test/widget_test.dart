@@ -128,6 +128,52 @@ void main() {
     },
   );
 
+  testWidgets(
+    'active card resumes through a fresh read and refreshes after completion',
+    (tester) async {
+      Trip trip = (id: 42, status: TripStatus.inProgress);
+      var listReads = 0;
+      await tester.pumpWidget(
+        _testApp(
+          signIn: (_) async => 'test-only',
+          listAssignments: (_, page) async {
+            expect(page, 0);
+            listReads++;
+            return (
+              rows: [
+                _assignment(
+                  status: trip.status == TripStatus.inProgress
+                      ? AssignmentStatus.inProgress
+                      : AssignmentStatus.completed,
+                ),
+              ],
+              hasMore: false,
+            );
+          },
+          assignmentDetails: (_, _) async =>
+              _details(_assignment(), trip: trip),
+          completeTrip: (_, id) async =>
+              trip = (id: id, status: TripStatus.completed),
+        ),
+      );
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.text('In progress'), findsOneWidget);
+      expect(find.byIcon(Icons.play_circle_outline), findsOneWidget);
+      await tester.tap(find.text('Resume trip'));
+      await tester.pumpAndSettle();
+      expect(find.text('Share location'), findsOneWidget);
+      await tester.tap(find.text('Complete trip'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(listReads, 2);
+      expect(find.text('Completed'), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
+      expect(find.text('Resume trip'), findsNothing);
+    },
+  );
+
   testWidgets('an expired session in trip details removes the detail route', (
     tester,
   ) async {
@@ -213,6 +259,7 @@ void main() {
                 route: 'R${page + 1}',
                 bus: 'DEMO-BUS',
                 serviceDate: DateTime(2027, 1, 15),
+                status: null,
               ),
             ],
             hasMore: page == 0,
@@ -250,6 +297,7 @@ void main() {
                 route: '${refreshed ? 'New' : 'Old'} ${page + 1}',
                 bus: 'DEMO-BUS',
                 serviceDate: DateTime(2027, 1, 15),
+                status: null,
               ),
             ],
             hasMore: page == 0,
@@ -331,6 +379,7 @@ void main() {
                 route: 'Route for $token',
                 bus: 'DEMO-BUS',
                 serviceDate: DateTime(2027, 1, 15),
+                status: null,
               ),
             ],
             hasMore: true,
@@ -555,8 +604,13 @@ class _RetryAppAuth extends FlutterAppAuth {
   }
 }
 
-Assignment _assignment() =>
-    (id: 7, route: 'R1', bus: 'DEMO-BUS', serviceDate: DateTime(2027, 1, 15));
+Assignment _assignment({AssignmentStatus? status}) => (
+  id: 7,
+  route: 'R1',
+  bus: 'DEMO-BUS',
+  serviceDate: DateTime(2027, 1, 15),
+  status: status,
+);
 
 AssignmentDetails _details(Assignment assignment, {Trip? trip}) => (
   assignment: assignment,

@@ -1,6 +1,7 @@
 package io.github.mohsammarraie.busmanagement.trips.api;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import io.github.mohsammarraie.busmanagement.scheduling.api.ScheduleModels.Assignment;
 import io.github.mohsammarraie.busmanagement.scheduling.api.ScheduleModels.ScheduledStop;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,6 +16,10 @@ public final class TripModels {
     private TripModels() {}
 
     public enum TripStatus { IN_PROGRESS, COMPLETED, CANCELLED }
+
+    public enum AssignmentStatus { IN_PROGRESS, READY_TO_START, UPCOMING, COMPLETED, MISSED, CANCELLED }
+
+    public record DriverAssignmentRow(@JsonUnwrapped Assignment assignment, AssignmentStatus assignmentStatus) {}
 
     public record Driver(long id, String username) {}
 
