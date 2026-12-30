@@ -53,5 +53,11 @@
   "tripLoadErrorTitle": "تعذّر تحميل تفاصيل الرحلة",
   "tripActionErrorTitle": "تعذّر تحديث الرحلة",
   "noScheduledStops": "لا توجد محطات مجدولة لهذه الرحلة.",
-  "lastLocationSent": "أُرسل آخر موقع في {time}"
+  "lastLocationSent": "أُرسل آخر موقع في {time}",
+  "passengerTrips": "الرحلات النشطة",
+  "refreshPassengerTrips": "تحديث الرحلات النشطة",
+  "passengerTripsLoadFailed": "تعذّر تحميل الرحلات النشطة.",
+  "passengerTripsNoAccess": "لا يمكن لهذا الحساب عرض رحلات الركاب.",
+  "noPassengerTrips": "لا توجد رحلات نشطة.",
+  "mobileRoleRequired": "سجّل الدخول إلى تطبيق الهاتف باستخدام حساب سائق أو راكب."
 }

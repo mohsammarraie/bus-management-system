@@ -24,7 +24,7 @@ The local portfolio review is complete. AWS redeployment and the real-phone HTTP
 [Flutter mobile sign-in, trip controls, local preferences and foreground location sharing](../mobile/README.md) are implemented. The Android emulator verified the Keycloak callback, trip lifecycle and passenger web map with synthetic location fixes. Add unit and widget coverage with each feature and run it in Mobile CI.
 
 1. Verify foreground sharing from a real Android phone over HTTPS against the passenger browser map.
-2. Optional Flutter passenger trip list and map, using the same account flow. The passenger feature does not need device location permission.
+2. Flutter passenger live map on Android and iOS. The shared app already routes passenger accounts to the active-trip list. Use `flutter_map` and the existing latest-position endpoint.
 
 Restore the ECR repositories before a future AWS publication. Add bounded monitoring and rehearse backup/restore before retaining a public demo. See [capacity and cost assumptions](deployment-learning-plan.md).
 

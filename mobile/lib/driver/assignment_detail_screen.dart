@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../api/mobile_api.dart';
 import '../l10n/app_localizations.dart';
 import 'assignments_api.dart';
 import 'tracking/driver_location.dart';
@@ -102,7 +103,7 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
     });
     try {
       await action();
-    } on AssignmentRequestFailed catch (error) {
+    } on ApiRequestFailed catch (error) {
       if (!mounted) return;
       if (error.status == 401) {
         widget.onSessionExpired();

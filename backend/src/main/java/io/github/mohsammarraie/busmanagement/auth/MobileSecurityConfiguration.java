@@ -26,16 +26,18 @@ class MobileSecurityConfiguration {
 
     @Bean
     @Order(1)
-    SecurityFilterChain mobileTrips(HttpSecurity http, AuthProperties properties) throws Exception {
+    SecurityFilterChain mobile(HttpSecurity http, AuthProperties properties) throws Exception {
         var path = PathPatternRequestMatcher.withDefaults();
-        var mobileEndpoints = new OrRequestMatcher(
+        var mobileAccount = path.matcher(HttpMethod.GET, "/api/auth/mobile/me");
+        var passengerTrips = path.matcher(HttpMethod.GET, "/api/v1/passenger/trips");
+        var driverTrips = new OrRequestMatcher(
                 path.matcher(HttpMethod.GET, "/api/v1/driver/assignments"),
                 path.matcher(HttpMethod.GET, "/api/v1/driver/assignments/{id}"),
                 path.matcher(HttpMethod.POST, "/api/v1/driver/assignments/{id}/trips"),
                 path.matcher(HttpMethod.GET, "/api/v1/driver/trips/{id}"),
                 path.matcher(HttpMethod.POST, "/api/v1/driver/trips/{id}/complete"),
                 path.matcher(HttpMethod.POST, "/api/v1/driver/trips/{id}/locations"));
-        var explicitAuthorization = new AndRequestMatcher(mobileEndpoints,
+        var explicitAuthorization = new AndRequestMatcher(new OrRequestMatcher(mobileAccount, passengerTrips, driverTrips),
                 request -> request.getHeader(HttpHeaders.AUTHORIZATION) != null);
         var decoder = NimbusJwtDecoder.withJwkSetUri(
                 properties.internalIssuer() + "/protocol/openid-connect/certs").build();
@@ -55,7 +57,11 @@ class MobileSecurityConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth.anyRequest().hasRole("DRIVER"))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(mobileAccount).authenticated()
+                        .requestMatchers(passengerTrips).hasRole("PASSENGER")
+                        .requestMatchers(driverTrips).hasRole("DRIVER")
+                        .anyRequest().denyAll())
                 .oauth2ResourceServer(resource -> resource.jwt(jwt ->
                         jwt.decoder(decoder).jwtAuthenticationConverter(converter)))
                 .build();

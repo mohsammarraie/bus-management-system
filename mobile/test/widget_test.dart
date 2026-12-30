@@ -1,3 +1,5 @@
+import 'package:mobile/api/mobile_api.dart';
+
 import 'dart:async';
 
 import 'package:flutter_appauth/flutter_appauth.dart';
@@ -6,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/auth/mobile_session.dart';
 import 'package:mobile/driver/assignments_api.dart';
+import 'package:mobile/passenger/passenger_trips_api.dart';
 import 'package:mobile/preferences/app_preferences.dart';
 
 void main() {
@@ -133,8 +136,7 @@ void main() {
         signIn: (_) async => 'test-only',
         listAssignments: (_, _) async =>
             (rows: [_assignment()], hasMore: false),
-        assignmentDetails: (_, _) async =>
-            throw const AssignmentRequestFailed(401),
+        assignmentDetails: (_, _) async => throw const ApiRequestFailed(401),
       ),
     );
     await tester.tap(find.text('Sign in'));
@@ -163,7 +165,7 @@ void main() {
         ),
         startTrip: (_, _) async {
           startCalls++;
-          throw const AssignmentRequestFailed(503);
+          throw const ApiRequestFailed(503);
         },
       ),
     );
@@ -284,7 +286,7 @@ void main() {
           listAssignments: (_, page) async {
             expect(page, 0);
             requests++;
-            if (requests == 2) throw const AssignmentRequestFailed(503);
+            if (requests == 2) throw const ApiRequestFailed(503);
             return (
               rows: requests == 1 ? <Assignment>[] : [_assignment()],
               hasMore: false,
@@ -321,7 +323,7 @@ void main() {
         signIn: (_) async => 'session-${++signIns}',
         listAssignments: (token, page) async {
           requests.add((token, page));
-          if (page == 1) throw const AssignmentRequestFailed(401);
+          if (page == 1) throw const ApiRequestFailed(401);
           return (
             rows: [
               (
@@ -352,12 +354,11 @@ void main() {
     expect(requests, [('session-1', 0), ('session-1', 1), ('session-2', 0)]);
   });
 
-  testWidgets('a passenger token cannot open the driver list', (tester) async {
+  testWidgets('driver list shows a forbidden response', (tester) async {
     await tester.pumpWidget(
       _testApp(
         signIn: (_) async => 'test-only',
-        listAssignments: (_, _) async =>
-            throw const AssignmentRequestFailed(403),
+        listAssignments: (_, _) async => throw const ApiRequestFailed(403),
       ),
     );
     await tester.tap(find.text('Sign in'));
@@ -366,6 +367,107 @@ void main() {
       find.text('This account cannot view driver assignments.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('passenger sign-in opens the localized active-trip list', (
+    tester,
+  ) async {
+    final calls = <int>[];
+    await tester.pumpWidget(
+      _testApp(
+        preferences: const AppPreferences(language: AppLanguage.ar),
+        signIn: (language) async {
+          expect(language, 'ar');
+          return 'passenger';
+        },
+        readMobileRoles: (token) async {
+          expect(token, 'passenger');
+          return ['PASSENGER'];
+        },
+        listAssignments: (_, _) async =>
+            throw StateError('Passenger entered driver list'),
+        listPassengerTrips: (token, page) async {
+          expect(token, 'passenger');
+          calls.add(page);
+          return (
+            rows: [
+              (
+                id: page + 1,
+                route: 'R${page + 1}',
+                bus: 'DEMO',
+                destination: {
+                  'en': 'Airport',
+                  'ar': page == 0 ? 'المطار' : null,
+                },
+              ),
+            ],
+            hasMore: page == 0,
+          );
+        },
+      ),
+    );
+    await tester.tap(find.text('تسجيل الدخول'));
+    await tester.pumpAndSettle();
+    final title = find.text('الرحلات النشطة');
+    expect(Directionality.of(tester.element(title)), TextDirection.rtl);
+    expect(find.text('المطار'), findsOneWidget);
+    expect(find.text('الرحلات المعيّنة'), findsNothing);
+    await tester.tap(find.text('عرض المزيد'));
+    await tester.pumpAndSettle();
+    expect(find.text('Airport'), findsOneWidget);
+    await tester.tap(find.byTooltip('تحديث الرحلات النشطة'));
+    await tester.pumpAndSettle();
+    expect(find.text('Airport'), findsNothing);
+    expect(calls, [0, 1, 0]);
+  });
+
+  testWidgets('a passenger 401 returns to sign-in', (tester) async {
+    await tester.pumpWidget(
+      _testApp(
+        signIn: (_) async => 'passenger',
+        readMobileRoles: (_) async => ['PASSENGER'],
+        listAssignments: (_, _) async =>
+            throw StateError('Passenger entered driver list'),
+        listPassengerTrips: (_, _) async => throw const ApiRequestFailed(401),
+      ),
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Active trips'), findsNothing);
+  });
+
+  testWidgets('driver takes precedence for dual-role accounts', (tester) async {
+    await tester.pumpWidget(
+      _testApp(
+        signIn: (_) async => 'both',
+        readMobileRoles: (_) async => ['PASSENGER', 'DRIVER'],
+        listAssignments: (_, _) async => (rows: <Assignment>[], hasMore: false),
+      ),
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Assigned trips'), findsOneWidget);
+  });
+
+  testWidgets('an unsupported account stays signed out', (tester) async {
+    await tester.pumpWidget(
+      _testApp(
+        signIn: (_) async => 'unsupported',
+        readMobileRoles: (_) async => [],
+        listAssignments: (_, _) async =>
+            throw StateError('Unexpected driver list'),
+      ),
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Use a driver or passenger account to sign in to the mobile app.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Sign in'), findsOneWidget);
   });
 
   testWidgets('trip details support Arabic RTL on a narrow phone', (
@@ -450,6 +552,8 @@ AssignmentDetails _details(Assignment assignment, {Trip? trip}) => (
 
 BusManagementApp _testApp({
   AppPreferences preferences = const AppPreferences(),
+  Future<List<String>> Function(String)? readMobileRoles,
+  Future<PassengerTripPage> Function(String, int)? listPassengerTrips,
   required Future<String> Function(String) signIn,
   required Future<AssignmentPage> Function(String, int) listAssignments,
   Future<AssignmentDetails> Function(String, int)? assignmentDetails,
@@ -459,6 +563,10 @@ BusManagementApp _testApp({
 }) => BusManagementApp(
   initialPreferences: preferences,
   savePreferences: (_) async {},
+  readMobileRoles: readMobileRoles ?? (_) async => ['DRIVER'],
+  listPassengerTrips:
+      listPassengerTrips ??
+      (_, _) async => throw StateError('Unexpected passenger list'),
   signIn: signIn,
   publishLocation: (_, _, _) async =>
       throw StateError('Unexpected location upload'),

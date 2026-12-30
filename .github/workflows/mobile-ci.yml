@@ -45,7 +45,7 @@ jobs:
 
       - name: Check formatting and lint
         run: |
-          dart format --output=none --set-exit-if-changed lib/app.dart lib/auth lib/driver lib/preferences lib/main.dart test
+          dart format --output=none --set-exit-if-changed lib/api lib/app.dart lib/auth lib/driver lib/passenger lib/preferences lib/trips lib/main.dart test
           flutter analyze --no-pub --fatal-infos
 
       - name: Run unit and widget tests

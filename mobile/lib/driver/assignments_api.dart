@@ -1,5 +1,4 @@
-import 'dart:convert';
-import 'dart:io';
+import '../api/mobile_api.dart';
 
 import 'tracking/driver_location.dart';
 
@@ -33,14 +32,14 @@ typedef AssignmentDetails = ({
 });
 
 class AssignmentsApi {
-  AssignmentsApi(this.origin);
+  AssignmentsApi(this._api);
 
-  final Uri origin;
+  final MobileApi _api;
   static const _assignments = '/api/v1/driver/assignments';
   static const _trips = '/api/v1/driver/trips';
 
   Future<AssignmentPage> list(String token, int page) async {
-    final payload = await _request(
+    final payload = await _api.request(
       token,
       'GET',
       _assignments,
@@ -53,7 +52,7 @@ class AssignmentsApi {
   }
 
   Future<AssignmentDetails> details(String token, int id) async {
-    final payload = await _request(token, 'GET', '$_assignments/$id');
+    final payload = await _api.request(token, 'GET', '$_assignments/$id');
     final assignment = payload['assignment'] as Map<String, dynamic>;
     final tripId = assignment['tripId'] as int?;
     final stops = (payload['stopTimes'] as List<dynamic>).map((entry) {
@@ -78,20 +77,20 @@ class AssignmentsApi {
   }
 
   Future<Trip> start(String token, int id) async =>
-      _trip(await _request(token, 'POST', '$_assignments/$id/trips'));
+      _trip(await _api.request(token, 'POST', '$_assignments/$id/trips'));
 
   Future<Trip> trip(String token, int id) async =>
-      _trip(await _request(token, 'GET', '$_trips/$id'));
+      _trip(await _api.request(token, 'GET', '$_trips/$id'));
 
   Future<Trip> complete(String token, int id) async =>
-      _trip(await _request(token, 'POST', '$_trips/$id/complete'));
+      _trip(await _api.request(token, 'POST', '$_trips/$id/complete'));
 
   Future<void> publishLocation(
     String token,
     int tripId,
     DriverLocation location,
   ) async {
-    await _request(
+    await _api.request(
       token,
       'POST',
       '$_trips/$tripId/locations',
@@ -108,53 +107,4 @@ class AssignmentsApi {
 
   Trip _trip(Map<String, dynamic> row) =>
       (id: row['id'] as int, status: TripStatus.parse(row['status'] as String));
-
-  Future<Map<String, dynamic>> _request(
-    String token,
-    String method,
-    String path, {
-    Map<String, String>? query,
-    Map<String, Object>? body,
-  }) async {
-    final uri = origin.replace(path: path, queryParameters: query);
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 10);
-    try {
-      final request = await client.openUrl(method, uri);
-      request.followRedirects = false;
-      request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-      if (body != null) {
-        request.headers.contentType = ContentType.json;
-        request.write(jsonEncode(body));
-      }
-      final response = await request.close().timeout(
-        const Duration(seconds: 15),
-      );
-      final responseBody = await response
-          .transform(utf8.decoder)
-          .join()
-          .timeout(const Duration(seconds: 15));
-      if (response.statusCode != HttpStatus.ok) {
-        String? code;
-        try {
-          final problem = jsonDecode(responseBody);
-          if (problem is Map<String, dynamic> && problem['code'] is String) {
-            code = problem['code'] as String;
-          }
-        } on FormatException {
-          // A gateway can return an error without a JSON body.
-        }
-        throw AssignmentRequestFailed(response.statusCode, code: code);
-      }
-      return jsonDecode(responseBody) as Map<String, dynamic>;
-    } finally {
-      client.close(force: true);
-    }
-  }
-}
-
-class AssignmentRequestFailed implements Exception {
-  const AssignmentRequestFailed(this.status, {this.code});
-  final int status;
-  final String? code;
 }

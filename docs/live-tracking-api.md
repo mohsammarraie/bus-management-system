@@ -1,6 +1,6 @@
 # Live tracking API
 
-Browser requests use the application session. Browser driver writes also require the `X-XSRF-TOKEN` header. The Android app sends `Authorization: Bearer <access-token>` on the driver upload endpoint. Spring checks the DRIVER role and trip ownership for either client. Successful tracking responses use `Cache-Control: no-store`.
+Browser requests use the application session. Browser driver writes also require the `X-XSRF-TOKEN` header. The Android app sends `Authorization: Bearer <access-token>` on the driver upload and passenger active-trip list endpoints. Spring checks the DRIVER role and trip ownership for either client. Successful tracking responses use `Cache-Control: no-store`.
 
 | Role | Request | Result |
 |---|---|---|

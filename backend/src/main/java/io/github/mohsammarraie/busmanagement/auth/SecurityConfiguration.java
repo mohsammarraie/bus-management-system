@@ -77,6 +77,7 @@ public class SecurityConfiguration {
                 .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health", "/api/auth/csrf", "/api/auth/login", "/api/auth/signup",
                         "/api/oauth2/**", "/api/login/oauth2/**").permitAll()
+                .requestMatchers("/api/auth/mobile/me").denyAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/driver/**").hasAnyRole("ADMIN", "DRIVER")
                 .requestMatchers("/api/v1/driver/**").hasRole("DRIVER")

@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 
+class UnsupportedMobileAccount implements Exception {
+  const UnsupportedMobileAccount();
+}
+
 class SignInScreen extends StatefulWidget {
   const SignInScreen({
     super.key,
@@ -20,16 +24,20 @@ class SignInScreen extends StatefulWidget {
 class _SignInScreenState extends State<SignInScreen> {
   bool _busy = false;
   bool _failed = false;
+  bool _unsupported = false;
 
   Future<void> _signIn() async {
     setState(() {
       _busy = true;
       _failed = false;
+      _unsupported = false;
     });
     try {
       await widget.onSignIn(Localizations.localeOf(context).languageCode);
     } on FlutterAppAuthUserCancelledException {
       // Closing the browser returns the user to the sign-in button.
+    } on UnsupportedMobileAccount {
+      if (mounted) setState(() => _unsupported = true);
     } on Exception {
       if (mounted) setState(() => _failed = true);
     } finally {
@@ -65,11 +73,13 @@ class _SignInScreenState extends State<SignInScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (_busy) const LinearProgressIndicator(),
-                        if (_failed)
+                        if (_failed || _unsupported)
                           Semantics(
                             liveRegion: true,
                             child: Text(
-                              labels.signInFailed,
+                              _unsupported
+                                  ? labels.mobileRoleRequired
+                                  : labels.signInFailed,
                               textAlign: TextAlign.center,
                             ),
                           ),

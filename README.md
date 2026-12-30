@@ -2,7 +2,7 @@
 
 A bus management system with an Angular web app, a Spring Boot API and an optional [Flutter driver app for Android](mobile/README.md).
 
-Admins manage buses, routes, stops, schedules and assignments. Drivers can run assigned trips and share their location. Passengers can sign up and view active trips on the web map. The web and Android apps support English, German and Arabic with RTL, plus Light, Dark and System appearance.
+Admins manage buses, routes, stops, schedules and assignments. Drivers can run assigned trips and share their location. Passengers can sign up, see active trips on web or mobile, and follow the bus on the web map. The web and Android apps support English, German and Arabic with RTL, plus Light, Dark and System appearance.
 
 ## Stack
 
@@ -76,7 +76,7 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-Sign in as `demo-driver`. The [Android app guide](mobile/README.md) covers SDK requirements, existing Keycloak realms, and seeding and tracking a demo trip. Passengers follow the bus in the Angular web app.
+Sign in as `demo-driver` for assigned trips or `demo-passenger` for active trips. The [Android app guide](mobile/README.md) covers SDK requirements, existing Keycloak realms, and seeding and tracking a demo trip. Passengers follow the bus in the Angular web app.
 
 ### Switching modes and database-only work
 

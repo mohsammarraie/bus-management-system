@@ -67,5 +67,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "passengerTrips": "Active trips",
+  "refreshPassengerTrips": "Refresh active trips",
+  "passengerTripsLoadFailed": "Could not load active trips.",
+  "passengerTripsNoAccess": "This account cannot view passenger trips.",
+  "noPassengerTrips": "There are no active trips.",
+  "mobileRoleRequired": "Use a driver or passenger account to sign in to the mobile app."
 }
