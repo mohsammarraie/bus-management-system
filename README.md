@@ -143,7 +143,7 @@ Backend tests require Docker and use temporary PostgreSQL containers. Frontend t
 - [Trip reporting API](docs/trip-reporting-api.md).
 - [Backend setup](docs/backend-starter.md), [frontend setup](docs/frontend-starter.md), [database setup and recovery](docs/database-setup.md).
 - [Authentication](docs/authentication-setup.md), [Keycloak theme](docs/keycloak-theme.md), [container stack](docs/container-stack.md).
-- CI: [backend](docs/backend-ci.md), [web](docs/frontend-ci.md), [mobile](.github/workflows/mobile-ci.yml), [containers](docs/container-ci.md).
+- CI: [backend](docs/backend-ci.md), [web](docs/frontend-ci.md), [Android and Flutter checks](.github/workflows/mobile-ci.yml), [iOS simulator](.github/workflows/mobile-ios-ci.yml), [containers](docs/container-ci.md).
 - [Migration plan](docs/database-migration-plan.md) and [development workflow](docs/development-workflow-templates.md).
 - [Security policy and vulnerability reporting](SECURITY.md).
 - [AWS deployment guide](docs/aws-deployment.md) (manual EC2 launch, ARM64 Compose, HTTPS, monitoring and cleanup; first cloud demo verified).
