@@ -7,6 +7,8 @@ import 'driver/assignments_screen.dart';
 import 'driver/tracking/driver_location.dart';
 import 'driver/tracking/location_source.dart';
 import 'l10n/app_localizations.dart';
+import 'passenger/passenger_trips_api.dart';
+import 'passenger/passenger_trips_screen.dart';
 import 'preferences/app_preferences.dart';
 import 'preferences/preferences_screen.dart';
 
@@ -16,6 +18,8 @@ class BusManagementApp extends StatefulWidget {
     required this.initialPreferences,
     required this.savePreferences,
     required this.signIn,
+    required this.readMobileRoles,
+    required this.listPassengerTrips,
     required this.listAssignments,
     required this.assignmentDetails,
     required this.startTrip,
@@ -28,6 +32,8 @@ class BusManagementApp extends StatefulWidget {
   final AppPreferences initialPreferences;
   final Future<void> Function(AppPreferences) savePreferences;
   final Future<String> Function(String) signIn;
+  final Future<List<String>> Function(String) readMobileRoles;
+  final Future<PassengerTripPage> Function(String, int) listPassengerTrips;
   final Future<AssignmentPage> Function(String, int) listAssignments;
 
   final Future<AssignmentDetails> Function(String, int) assignmentDetails;
@@ -43,15 +49,28 @@ class BusManagementApp extends StatefulWidget {
 
 class _BusManagementAppState extends State<BusManagementApp> {
   String? _accessToken;
+  bool _isDriver = false;
   late AppPreferences _preferences = widget.initialPreferences;
 
   Future<void> _signIn(String language) async {
     final token = await widget.signIn(language);
-    if (mounted) setState(() => _accessToken = token);
+    final roles = await widget.readMobileRoles(token);
+    final driver = roles.contains('DRIVER');
+    if (!driver && !roles.contains('PASSENGER')) {
+      throw const UnsupportedMobileAccount();
+    }
+    if (!mounted) return;
+    setState(() {
+      _accessToken = token;
+      _isDriver = driver;
+    });
   }
 
   void _signOut() {
-    setState(() => _accessToken = null);
+    setState(() {
+      _accessToken = null;
+      _isDriver = false;
+    });
   }
 
   void _openPreferences(BuildContext context) {
@@ -85,6 +104,12 @@ class _BusManagementAppState extends State<BusManagementApp> {
       ),
       home: token == null
           ? SignInScreen(onSignIn: _signIn, onOpenPreferences: _openPreferences)
+          : !_isDriver
+          ? PassengerTripsScreen(
+              loadPage: (page) => widget.listPassengerTrips(token, page),
+              onSignOut: _signOut,
+              onOpenPreferences: _openPreferences,
+            )
           : AssignmentsScreen(
               loadPage: (page) => widget.listAssignments(token, page),
               onSignOut: _signOut,

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import '../assignments_api.dart';
+import '../../api/mobile_api.dart';
 import 'driver_location.dart';
 import 'location_source.dart';
 
@@ -104,7 +104,7 @@ class LocationSharing extends ChangeNotifier {
         _update(SharingStatus.sharing);
         _watchForStaleFix(location.capturedAt);
       }
-    } on AssignmentRequestFailed catch (error) {
+    } on ApiRequestFailed catch (error) {
       if (_run != run) return;
       if (error.status == 401) {
         stop();

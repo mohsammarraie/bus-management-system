@@ -36,6 +36,9 @@ public class OpenApiConfiguration {
                         .addSecuritySchemes("sessionCookie", new SecurityScheme().type(SecurityScheme.Type.APIKEY)
                                 .in(SecurityScheme.In.COOKIE).name("JSESSIONID")
                                 .description("Existing browser application session; login via /api/auth/login. Do not paste a token here."))
+                        .addSecuritySchemes("mobileBearer", new SecurityScheme().type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer").bearerFormat("JWT")
+                                .description("Keycloak access token for the mobile client."))
                         .addSecuritySchemes("csrfHeader", new SecurityScheme().type(SecurityScheme.Type.APIKEY)
                                 .in(SecurityScheme.In.HEADER).name("X-XSRF-TOKEN")
                                 .description("Raw XSRF-TOKEN cookie, automatically sent by Swagger UI; refresh via GET /api/auth/csrf.")));
@@ -139,6 +142,9 @@ public class OpenApiConfiguration {
                         if (conflicts != null) operation.getResponses().addApiResponse("409", problem(conflicts));
                     }
                     operation.setSecurity(List.of(security));
+                    if (path.equals("/api/v1/passenger/trips") && method == PathItem.HttpMethod.GET) {
+                        operation.setSecurity(List.of(security, new SecurityRequirement().addList("mobileBearer")));
+                    }
                 });
             });
         };

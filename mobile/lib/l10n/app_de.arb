@@ -53,5 +53,11 @@
   "tripLoadErrorTitle": "Fahrtdetails konnten nicht geladen werden",
   "tripActionErrorTitle": "Fahrt konnte nicht aktualisiert werden",
   "noScheduledStops": "Für diese Fahrt sind keine Haltestellen geplant.",
-  "lastLocationSent": "Letzte Position um {time} gesendet"
+  "lastLocationSent": "Letzte Position um {time} gesendet",
+  "passengerTrips": "Aktive Fahrten",
+  "refreshPassengerTrips": "Aktive Fahrten aktualisieren",
+  "passengerTripsLoadFailed": "Aktive Fahrten konnten nicht geladen werden.",
+  "passengerTripsNoAccess": "Dieses Konto kann keine Fahrgastfahrten anzeigen.",
+  "noPassengerTrips": "Es gibt keine aktiven Fahrten.",
+  "mobileRoleRequired": "Melde dich in der mobilen App mit einem Fahrer- oder Fahrgastkonto an."
 }

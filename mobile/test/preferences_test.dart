@@ -132,6 +132,9 @@ BusManagementApp _app(
 }) => BusManagementApp(
   initialPreferences: initial,
   savePreferences: store.save,
+  readMobileRoles: (_) async => ['DRIVER'],
+  listPassengerTrips: (_, _) async =>
+      throw StateError('Unexpected passenger list'),
   signIn: signIn ?? (_) async => 'token',
   listAssignments: (_, _) async => (rows: <Assignment>[], hasMore: false),
   assignmentDetails: (_, _) async => throw UnsupportedError('Trip details'),

@@ -202,6 +202,13 @@ def verify_mobile_trips(base, password, booking_id):
 
     driver = token_for('demo-driver')
     passenger = token_for('demo-passenger')
+    account_path = '/api/auth/mobile/me'
+    active_trips_path = '/api/v1/passenger/trips'
+    assert call(account_path, driver['access_token']) == {'roles': ['DRIVER']}
+    assert call(account_path, passenger['access_token']) == {'roles': ['PASSENGER']}
+    call(account_path, passenger['id_token'], expected=401)
+    call(active_trips_path, driver['access_token'], expected=403)
+    call('/api/v1/driver/assignments', passenger['access_token'], expected=403)
     booking_path = f'/api/v1/driver/assignments/{booking_id}'
     start_path = booking_path + '/trips'
     assert call(booking_path, driver['access_token'])['assignment']['id'] == booking_id
@@ -211,11 +218,15 @@ def verify_mobile_trips(base, password, booking_id):
     browser_driver = LocalDemoSession(base)
     browser_driver.login('demo-driver', password)
     assert browser_driver.send(start_path, method='POST')[0] == 403
+    assert browser_driver.send(account_path)[0] == 403
     call(start_path, 'invalid', method='POST', expected=401, session=browser_driver)
     assert call(booking_path, driver['access_token'])['assignment']['tripId'] is None
 
     started = call(start_path, driver['access_token'], method='POST')
     assert started['status'] == 'IN_PROGRESS'
+    active = call(active_trips_path + '?page=0&size=1', passenger['access_token'])
+    assert active['totalElements'] == 1 and active['content'][0]['id'] == started['id']
+    assert {'routeCode', 'registrationNumber', 'destination'} <= active['content'][0].keys()
     assert call(start_path, driver['access_token'], method='POST')['id'] == started['id']
     trip_path = f'/api/v1/driver/trips/{started["id"]}'
     assert call(trip_path, driver['access_token'])['assignmentId'] == booking_id
@@ -246,4 +257,6 @@ def verify_mobile_trips(base, password, booking_id):
     call(location_path, driver['access_token'], method='POST', expected=409, payload=sample)
     ended = passenger_location()
     assert ended['locationState'] == 'TRIP_ENDED' and ended['position'] is None
+    assert call(active_trips_path, passenger['access_token'])['content'] == []
+    print('PASS: mobile account roles, passenger active-trip reads, and cross-role restrictions')
     print('PASS: mobile Keycloak PKCE, trip and location writes, passenger visibility and browser CSRF')

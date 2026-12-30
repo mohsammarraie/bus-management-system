@@ -47,13 +47,25 @@ public class AuthController {
     @Operation(summary = "Inspect the current application session", security = @SecurityRequirement(name = "sessionCookie"))
     ResponseEntity<AccountResponse> me(Authentication authentication) {
         OidcUser user = (OidcUser) authentication.getPrincipal();
-        List<String> roles = authentication.getAuthorities().stream().map(Object::toString)
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+                new AccountResponse(user.getSubject(), user.getPreferredUsername(), roles(authentication)));
+    }
+
+    @GetMapping("/mobile/me")
+    @Operation(summary = "Read the roles of the current mobile account",
+            security = @SecurityRequirement(name = "mobileBearer"))
+    ResponseEntity<MobileAccountResponse> mobileAccount(Authentication authentication) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
+                new MobileAccountResponse(roles(authentication)));
+    }
+
+    private List<String> roles(Authentication authentication) {
+        return authentication.getAuthorities().stream().map(Object::toString)
                 .filter(role -> role.startsWith("ROLE_"))
                 .map(role -> role.substring(5)).sorted().toList();
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
-                new AccountResponse(user.getSubject(), user.getPreferredUsername(), roles));
     }
 
     record CsrfResponse(String headerName, String token) {}
+    record MobileAccountResponse(List<String> roles) {}
     record AccountResponse(String id, String username, List<String> roles) {}
 }

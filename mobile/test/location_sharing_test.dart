@@ -1,3 +1,5 @@
+import 'package:mobile/api/mobile_api.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -108,7 +110,7 @@ void main() {
       expect(updates, hasLength(1));
       expect(sharing.status, SharingStatus.awaitingFix);
       sharing.stop();
-      response.completeError(const AssignmentRequestFailed(401));
+      response.completeError(const ApiRequestFailed(401));
       await Future<void>.delayed(Duration.zero);
       expect(sharing.status, SharingStatus.off);
       expect(source.fixes.hasListener, isFalse);
@@ -120,9 +122,9 @@ void main() {
   test('handles offline, expired sessions and ended trips', () async {
     for (final (error, status, expires) in [
       (const SocketException('Offline'), SharingStatus.offline, false),
-      (const AssignmentRequestFailed(401), SharingStatus.off, true),
+      (const ApiRequestFailed(401), SharingStatus.off, true),
       (
-        const AssignmentRequestFailed(409, code: 'LOCATION_TRIP_ENDED'),
+        const ApiRequestFailed(409, code: 'LOCATION_TRIP_ENDED'),
         SharingStatus.tripUnavailable,
         false,
       ),
