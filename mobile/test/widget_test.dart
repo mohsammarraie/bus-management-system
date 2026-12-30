@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/auth/mobile_session.dart';
 import 'package:mobile/driver/assignments_api.dart';
+import 'package:mobile/preferences/app_preferences.dart';
 
 void main() {
   testWidgets('a missing access token permits sign-in retry', (tester) async {
@@ -358,6 +359,8 @@ BusManagementApp _testApp({
   Future<Trip> Function(String, int)? readTrip,
   Future<Trip> Function(String, int)? completeTrip,
 }) => BusManagementApp(
+  initialPreferences: const AppPreferences(),
+  savePreferences: (_) async {},
   signIn: signIn,
   listAssignments: listAssignments,
   assignmentDetails:

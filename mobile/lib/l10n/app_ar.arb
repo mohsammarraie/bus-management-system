@@ -25,5 +25,13 @@
   "tripStateChanged": "تغيّرت حالة الرحلة. أعد تحميلها للاطلاع على الحالة الحالية.",
   "tripInactive": "الجدول أو المسار أو الحافلة غير نشط.",
   "tripRequestFailed": "تعذّر تحميل الرحلة أو تحديثها. أعد تحميلها للتحقق من حالتها الحالية.",
-  "overnightStop": "{time} (اليوم التالي)"
+  "overnightStop": "{time} (اليوم التالي)",
+  "preferences": "التفضيلات",
+  "language": "اللغة",
+  "deviceLanguage": "لغة الجهاز",
+  "appearance": "المظهر",
+  "appearanceSystem": "النظام",
+  "appearanceLight": "فاتح",
+  "appearanceDark": "داكن",
+  "preferencesSaveFailed": "تعذّر حفظ التفضيل. حاول مرة أخرى."
 }

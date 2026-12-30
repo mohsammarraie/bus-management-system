@@ -32,5 +32,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "preferences": "Preferences",
+  "language": "Language",
+  "deviceLanguage": "Device language",
+  "appearance": "Appearance",
+  "appearanceSystem": "System",
+  "appearanceLight": "Light",
+  "appearanceDark": "Dark",
+  "preferencesSaveFailed": "Could not save your preference. Try again."
 }

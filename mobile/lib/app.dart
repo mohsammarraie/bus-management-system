@@ -5,10 +5,14 @@ import 'driver/assignment_detail_screen.dart';
 import 'driver/assignments_api.dart';
 import 'driver/assignments_screen.dart';
 import 'l10n/app_localizations.dart';
+import 'preferences/app_preferences.dart';
+import 'preferences/preferences_screen.dart';
 
 class BusManagementApp extends StatefulWidget {
   const BusManagementApp({
     super.key,
+    required this.initialPreferences,
+    required this.savePreferences,
     required this.signIn,
     required this.listAssignments,
     required this.assignmentDetails,
@@ -17,6 +21,8 @@ class BusManagementApp extends StatefulWidget {
     required this.completeTrip,
   });
 
+  final AppPreferences initialPreferences;
+  final Future<void> Function(AppPreferences) savePreferences;
   final Future<String> Function(String) signIn;
   final Future<AssignmentPage> Function(String, int) listAssignments;
 
@@ -31,6 +37,7 @@ class BusManagementApp extends StatefulWidget {
 
 class _BusManagementAppState extends State<BusManagementApp> {
   String? _accessToken;
+  late AppPreferences _preferences = widget.initialPreferences;
 
   Future<void> _signIn(String language) async {
     final token = await widget.signIn(language);
@@ -41,6 +48,20 @@ class _BusManagementAppState extends State<BusManagementApp> {
     setState(() => _accessToken = null);
   }
 
+  void _openPreferences(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PreferencesScreen(
+          initialPreferences: _preferences,
+          onChange: (value) async {
+            await widget.savePreferences(value);
+            if (mounted) setState(() => _preferences = value);
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final token = _accessToken;
@@ -49,12 +70,19 @@ class _BusManagementAppState extends State<BusManagementApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context)!.title,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      locale: _preferences.language.locale,
+      themeMode: _preferences.appearance,
       theme: ThemeData(colorSchemeSeed: const Color(0xff17688c)),
+      darkTheme: ThemeData(
+        colorSchemeSeed: const Color(0xff17688c),
+        brightness: Brightness.dark,
+      ),
       home: token == null
-          ? SignInScreen(onSignIn: _signIn)
+          ? SignInScreen(onSignIn: _signIn, onOpenPreferences: _openPreferences)
           : AssignmentsScreen(
               loadPage: (page) => widget.listAssignments(token, page),
               onSignOut: _signOut,
+              onOpenPreferences: _openPreferences,
               onOpenAssignment: (context, id) {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
