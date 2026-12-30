@@ -15,16 +15,14 @@
 - ADMIN [scheduling API and Angular screens](scheduling-api.md), with overnight timetables, dated bus bookings and a filterable assignment overview.
 - [Trip lifecycle API and Angular screens](scheduling-api.md#driver-assignment-and-trip-lifecycle) with driver assignment and owner-only start, resume, complete and cancel.
 - [Live tracking](live-tracking-api.md) with foreground driver sharing and a passenger Leaflet map.
+- [Flutter app](../mobile/README.md) with driver trip controls, foreground location sharing, and a passenger live map.
 - [Trip reporting](trip-reporting-api.md) with admin-only filters, server pagination, and departure punctuality.
 
 ## Next step
 
 The local portfolio review is complete. AWS redeployment and the real-phone HTTPS tracking check are deferred.
 
-[Flutter mobile sign-in, trip controls, local preferences and foreground location sharing](../mobile/README.md) are implemented. The Android emulator verified the Keycloak callback, trip lifecycle and passenger web map with synthetic location fixes. Add unit and widget coverage with each feature and run it in Mobile CI.
-
-1. Verify foreground sharing from a real Android phone over HTTPS against the passenger browser map.
-2. Flutter passenger live map on Android and iOS. The shared app already routes passenger accounts to the active-trip list. Use `flutter_map` and the existing latest-position endpoint.
+For the next mobile verification pass, exercise driver location sharing and the passenger map on a real Android phone over HTTPS. Run the iOS simulator build and repeat the same flow on iOS.
 
 Restore the ECR repositories before a future AWS publication. Add bounded monitoring and rehearse backup/restore before retaining a public demo. See [capacity and cost assumptions](deployment-learning-plan.md).
 

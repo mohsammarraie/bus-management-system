@@ -7,6 +7,7 @@ import 'driver/assignments_screen.dart';
 import 'driver/tracking/driver_location.dart';
 import 'driver/tracking/location_source.dart';
 import 'l10n/app_localizations.dart';
+import 'passenger/passenger_live_map_screen.dart';
 import 'passenger/passenger_trips_api.dart';
 import 'passenger/passenger_trips_screen.dart';
 import 'preferences/app_preferences.dart';
@@ -20,6 +21,7 @@ class BusManagementApp extends StatefulWidget {
     required this.signIn,
     required this.readMobileRoles,
     required this.listPassengerTrips,
+    required this.readPassengerLocation,
     required this.listAssignments,
     required this.assignmentDetails,
     required this.startTrip,
@@ -34,6 +36,7 @@ class BusManagementApp extends StatefulWidget {
   final Future<String> Function(String) signIn;
   final Future<List<String>> Function(String) readMobileRoles;
   final Future<PassengerTripPage> Function(String, int) listPassengerTrips;
+  final Future<PassengerLocation> Function(String, int) readPassengerLocation;
   final Future<AssignmentPage> Function(String, int) listAssignments;
 
   final Future<AssignmentDetails> Function(String, int) assignmentDetails;
@@ -107,6 +110,18 @@ class _BusManagementAppState extends State<BusManagementApp> {
           : !_isDriver
           ? PassengerTripsScreen(
               loadPage: (page) => widget.listPassengerTrips(token, page),
+              onOpenTrip: (context, trip) {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PassengerLiveMapScreen(
+                      trip: trip,
+                      loadLocation: () =>
+                          widget.readPassengerLocation(token, trip.id),
+                      onSessionExpired: _signOut,
+                    ),
+                  ),
+                );
+              },
               onSignOut: _signOut,
               onOpenPreferences: _openPreferences,
             )

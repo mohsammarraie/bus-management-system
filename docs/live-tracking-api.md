@@ -1,6 +1,6 @@
 # Live tracking API
 
-Browser requests use the application session. Browser driver writes also require the `X-XSRF-TOKEN` header. The Android app sends `Authorization: Bearer <access-token>` on the driver upload and passenger active-trip list endpoints. Spring checks the DRIVER role and trip ownership for either client. Successful tracking responses use `Cache-Control: no-store`.
+Browser requests use the application session. Browser driver writes also require the `X-XSRF-TOKEN` header. The Flutter app sends `Authorization: Bearer <access-token>` on driver uploads and passenger reads. Spring checks the DRIVER role and trip ownership for either client. Successful tracking responses use `Cache-Control: no-store`.
 
 | Role | Request | Result |
 |---|---|---|
@@ -46,6 +46,12 @@ Start a [seeded trip](scheduling-api.md#start-a-demo-trip), open **Trip details*
 Sign in as `demo-passenger` in a separate browser profile, open **Trips**, and select **View position**. The selected trip survives a reload. The view polls every five seconds, slows down on errors, and stops polling when closed or when the trip ends. After sharing stops, the map marks the last position stale once its capture time reaches 30 seconds. When the trip ends, the position is removed.
 
 Leaflet uses attributed OpenStreetMap tiles for low-volume demos. The browser requests tiles for the viewed map area. Automated checks substitute local tiles and synthetic positions. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+
+## Flutter passenger
+
+Open an active trip from the passenger list. The map uses the same latest-position endpoint and states as the browser. It polls five seconds after each successful read, retries at 10, 20 and then 30 seconds after connection failures, and stops when the map closes, the app leaves the foreground, or the trip ends. On return to the foreground it checks the current state before marking a position live again.
+
+Map tiles load directly from OpenStreetMap with a visible attribution link and the native `flutter_map` tile cache. The tile service receives requests for the viewed area. Application tokens and passenger GPS stay out of tile requests. The public tile service is used for the demo. Review its usage policy and choose a suitable tile service before expanding usage. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/)
 
 ## Flutter driver
 

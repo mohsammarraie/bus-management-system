@@ -59,5 +59,16 @@
   "passengerTripsLoadFailed": "Aktive Fahrten konnten nicht geladen werden.",
   "passengerTripsNoAccess": "Dieses Konto kann keine Fahrgastfahrten anzeigen.",
   "noPassengerTrips": "Es gibt keine aktiven Fahrten.",
-  "mobileRoleRequired": "Melde dich in der mobilen App mit einem Fahrer- oder Fahrgastkonto an."
+  "mobileRoleRequired": "Melde dich in der mobilen App mit einem Fahrer- oder Fahrgastkonto an.",
+  "viewBusLocation": "Busposition anzeigen",
+  "checkingBusLocation": "Busposition wird abgefragt…",
+  "awaitingBusLocation": "Warten auf die Standortfreigabe durch den Fahrer.",
+  "liveBusLocation": "Live-Position des Busses",
+  "staleBusLocation": "Die letzte bekannte Position wird angezeigt. Warten auf ein Update.",
+  "busTripEnded": "Diese Fahrt ist beendet.",
+  "busLocationOffline": "Busposition konnte nicht aktualisiert werden. Neuer Versuch folgt…",
+  "busLocationUnavailable": "Diese Fahrt ist nicht mehr verfügbar.",
+  "lastBusPosition": "Letzte Position um {time} erfasst",
+  "busPositionMap": "Karte mit der Busposition",
+  "centerBusOnMap": "Auf Bus zentrieren"
 }

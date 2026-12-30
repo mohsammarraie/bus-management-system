@@ -26,6 +26,7 @@ Future<void> main() async {
         return List<String>.from(account['roles'] as List);
       },
       listPassengerTrips: passengerTrips.list,
+      readPassengerLocation: passengerTrips.latestLocation,
       listAssignments: assignments.list,
       assignmentDetails: assignments.details,
       startTrip: assignments.start,

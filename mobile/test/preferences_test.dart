@@ -136,6 +136,8 @@ BusManagementApp _app(
   listPassengerTrips: (_, _) async =>
       throw StateError('Unexpected passenger list'),
   signIn: signIn ?? (_) async => 'token',
+  readPassengerLocation: (_, _) async =>
+      throw StateError('Unexpected passenger location'),
   listAssignments: (_, _) async => (rows: <Assignment>[], hasMore: false),
   assignmentDetails: (_, _) async => throw UnsupportedError('Trip details'),
   publishLocation: (_, _, _) async =>

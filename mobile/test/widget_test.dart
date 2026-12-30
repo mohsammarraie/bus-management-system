@@ -373,6 +373,7 @@ void main() {
     tester,
   ) async {
     final calls = <int>[];
+    final tripReads = <int>[];
     await tester.pumpWidget(
       _testApp(
         preferences: const AppPreferences(language: AppLanguage.ar),
@@ -386,6 +387,14 @@ void main() {
         },
         listAssignments: (_, _) async =>
             throw StateError('Passenger entered driver list'),
+        readPassengerLocation: (token, id) async {
+          expect(token, 'passenger');
+          tripReads.add(id);
+          return (
+            state: PassengerLocationState.awaitingPosition,
+            position: null,
+          );
+        },
         listPassengerTrips: (token, page) async {
           expect(token, 'passenger');
           calls.add(page);
@@ -412,6 +421,14 @@ void main() {
     expect(Directionality.of(tester.element(title)), TextDirection.rtl);
     expect(find.text('المطار'), findsOneWidget);
     expect(find.text('الرحلات المعيّنة'), findsNothing);
+    await tester.tap(find.text('عرض موقع الحافلة'));
+    await tester.pumpAndSettle();
+    expect(find.text('في انتظار مشاركة السائق للموقع.'), findsOneWidget);
+    expect(tripReads, [1]);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
+    expect(tripReads, [1]);
     await tester.tap(find.text('عرض المزيد'));
     await tester.pumpAndSettle();
     expect(find.text('Airport'), findsOneWidget);
@@ -554,6 +571,7 @@ BusManagementApp _testApp({
   AppPreferences preferences = const AppPreferences(),
   Future<List<String>> Function(String)? readMobileRoles,
   Future<PassengerTripPage> Function(String, int)? listPassengerTrips,
+  Future<PassengerLocation> Function(String, int)? readPassengerLocation,
   required Future<String> Function(String) signIn,
   required Future<AssignmentPage> Function(String, int) listAssignments,
   Future<AssignmentDetails> Function(String, int)? assignmentDetails,
@@ -567,6 +585,9 @@ BusManagementApp _testApp({
   listPassengerTrips:
       listPassengerTrips ??
       (_, _) async => throw StateError('Unexpected passenger list'),
+  readPassengerLocation:
+      readPassengerLocation ??
+      (_, _) async => throw StateError('Unexpected passenger location'),
   signIn: signIn,
   publishLocation: (_, _, _) async =>
       throw StateError('Unexpected location upload'),
