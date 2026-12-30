@@ -135,6 +135,8 @@ BusManagementApp _app(
   signIn: signIn ?? (_) async => 'token',
   listAssignments: (_, _) async => (rows: <Assignment>[], hasMore: false),
   assignmentDetails: (_, _) async => throw UnsupportedError('Trip details'),
+  publishLocation: (_, _, _) async =>
+      throw StateError('Unexpected location upload'),
   startTrip: (_, _) async => throw UnsupportedError('Trip start'),
   readTrip: (_, _) async => throw UnsupportedError('Trip resume'),
   completeTrip: (_, _) async => throw UnsupportedError('Trip complete'),

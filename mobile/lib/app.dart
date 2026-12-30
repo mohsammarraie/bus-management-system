@@ -4,6 +4,8 @@ import 'auth/sign_in_screen.dart';
 import 'driver/assignment_detail_screen.dart';
 import 'driver/assignments_api.dart';
 import 'driver/assignments_screen.dart';
+import 'driver/tracking/driver_location.dart';
+import 'driver/tracking/location_source.dart';
 import 'l10n/app_localizations.dart';
 import 'preferences/app_preferences.dart';
 import 'preferences/preferences_screen.dart';
@@ -19,6 +21,8 @@ class BusManagementApp extends StatefulWidget {
     required this.startTrip,
     required this.readTrip,
     required this.completeTrip,
+    required this.publishLocation,
+    this.locationSource = const LocationSource(),
   });
 
   final AppPreferences initialPreferences;
@@ -30,6 +34,8 @@ class BusManagementApp extends StatefulWidget {
   final Future<Trip> Function(String, int) startTrip;
   final Future<Trip> Function(String, int) readTrip;
   final Future<Trip> Function(String, int) completeTrip;
+  final Future<void> Function(String, int, DriverLocation) publishLocation;
+  final LocationSource locationSource;
 
   @override
   State<BusManagementApp> createState() => _BusManagementAppState();
@@ -91,6 +97,9 @@ class _BusManagementAppState extends State<BusManagementApp> {
                       startTrip: () => widget.startTrip(token, id),
                       readTrip: (id) => widget.readTrip(token, id),
                       completeTrip: (id) => widget.completeTrip(token, id),
+                      publishLocation: (tripId, location) =>
+                          widget.publishLocation(token, tripId, location),
+                      locationSource: widget.locationSource,
                       onSessionExpired: _signOut,
                     ),
                   ),

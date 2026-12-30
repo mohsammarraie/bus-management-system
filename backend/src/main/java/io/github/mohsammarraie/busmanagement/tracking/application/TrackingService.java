@@ -10,7 +10,6 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,8 +35,8 @@ public class TrackingService {
     @PreAuthorize("hasRole('DRIVER')")
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Position publish(long tripId, SubmitLocation input) {
-        var user = (OidcUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        var trip = repository.lockOwnedTrip(tripId, user.getSubject())
+        var subject = SecurityContextHolder.getContext().getAuthentication().getName();
+        var trip = repository.lockOwnedTrip(tripId, subject)
                 .orElseThrow(() -> new SchedulingException(TRIP_NOT_FOUND));
         if (trip.status() != IN_PROGRESS) throw new TrackingException(LOCATION_TRIP_ENDED);
 

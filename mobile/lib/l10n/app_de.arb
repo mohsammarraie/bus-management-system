@@ -1,6 +1,7 @@
 {
   "title": "Bus Management System",
   "assignments": "Zugewiesene Fahrten",
+  "refreshAssignments": "Zugewiesene Fahrten aktualisieren",
   "signIn": "Anmelden",
   "signOut": "Abmelden",
   "signInFailed": "Anmeldung fehlgeschlagen. Versuchen Sie es erneut.",
@@ -33,5 +34,24 @@
   "appearanceSystem": "System",
   "appearanceLight": "Hell",
   "appearanceDark": "Dunkel",
-  "preferencesSaveFailed": "Die Einstellung konnte nicht gespeichert werden. Versuche es erneut."
+  "preferencesSaveFailed": "Die Einstellung konnte nicht gespeichert werden. Versuche es erneut.",
+  "locationSharing": "Live-Standort",
+  "shareLocation": "Standort teilen",
+  "stopSharing": "Teilen beenden",
+  "sharingOff": "Teile deinen Standort mit Fahrgästen, solange diese Fahrtansicht geöffnet ist.",
+  "sharingPaused": "Das Teilen wurde beim Verlassen der App pausiert. Wähle Standort teilen, um es fortzusetzen.",
+  "sharingRequesting": "Warte auf die Standortberechtigung…",
+  "sharingWaiting": "Warte auf einen genauen Standort…",
+  "sharingActive": "Der Standort wird mit Fahrgästen geteilt.",
+  "sharingStale": "Kein aktueller Standort. Warte auf eine neue Position…",
+  "sharingOffline": "Der Server ist nicht erreichbar. Warte auf eine neue Position zum Senden…",
+  "sharingDenied": "Zum Teilen deines Standorts ist die Standortberechtigung erforderlich.",
+  "sharingDeniedForever": "Erlaube den Standortzugriff in den Android-App-Einstellungen und versuche es erneut.",
+  "sharingServiceOff": "Aktiviere den Standort in den Android-Einstellungen und versuche es erneut.",
+  "sharingUnavailable": "Der Standort ist vorübergehend nicht verfügbar. Versuche es erneut.",
+  "sharingTripUnavailable": "Diese Fahrt nimmt keine Standorte mehr an. Lade die Fahrt neu, um den Status zu prüfen.",
+  "tripLoadErrorTitle": "Fahrtdetails konnten nicht geladen werden",
+  "tripActionErrorTitle": "Fahrt konnte nicht aktualisiert werden",
+  "noScheduledStops": "Für diese Fahrt sind keine Haltestellen geplant.",
+  "lastLocationSent": "Letzte Position um {time} gesendet"
 }

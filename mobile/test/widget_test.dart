@@ -152,6 +152,7 @@ void main() {
     final assignment = _assignment();
     await tester.pumpWidget(
       _testApp(
+        preferences: const AppPreferences(appearance: ThemeMode.dark),
         signIn: (_) async => 'test-only',
         listAssignments: (_, _) async => (rows: [assignment], hasMore: false),
         assignmentDetails: (_, _) async => _details(
@@ -170,9 +171,23 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('R1'));
     await tester.pumpAndSettle();
+    final status = find.text('Not started');
+    expect(status, findsOneWidget);
+    expect(Theme.of(tester.element(status)).brightness, Brightness.dark);
     await tester.tap(find.text('Start trip'));
     await tester.pumpAndSettle();
     expect(find.text('Start trip'), findsNothing);
+    final error = find.text('Couldn’t update the trip');
+    expect(error, findsOneWidget);
+    final errorColor = Theme.of(tester.element(error))
+        .colorScheme
+        .errorContainer;
+    expect(
+      tester
+          .widget<Card>(find.ancestor(of: error, matching: find.byType(Card)))
+          .color,
+      errorColor,
+    );
     await tester.tap(find.text('Reload trip'));
     await tester.pumpAndSettle();
     expect(find.text('Resume trip'), findsOneWidget);
@@ -215,6 +230,86 @@ void main() {
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('R1'), findsNothing);
   });
+
+  testWidgets('refresh replaces the loaded pages and restarts pagination', (
+    tester,
+  ) async {
+    final calls = <int>[];
+    var refreshed = false;
+    await tester.pumpWidget(
+      _testApp(
+        signIn: (_) async => 'test-only',
+        listAssignments: (_, page) async {
+          calls.add(page);
+          return (
+            rows: [
+              (
+                id: page + 1,
+                route: '${refreshed ? 'New' : 'Old'} ${page + 1}',
+                bus: 'DEMO-BUS',
+                serviceDate: DateTime(2027, 1, 15),
+              ),
+            ],
+            hasMore: page == 0,
+          );
+        },
+      ),
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Load more'));
+    await tester.pumpAndSettle();
+    expect(find.text('Old 2'), findsOneWidget);
+
+    refreshed = true;
+    await tester.tap(find.byTooltip('Refresh assigned trips'));
+    await tester.pumpAndSettle();
+    expect(find.text('Old 1'), findsNothing);
+    expect(find.text('Old 2'), findsNothing);
+    expect(find.text('New 1'), findsOneWidget);
+
+    await tester.tap(find.text('Load more'));
+    await tester.pumpAndSettle();
+    expect(find.text('New 2'), findsOneWidget);
+    expect(calls, [0, 1, 0, 1]);
+  });
+
+  testWidgets(
+    'pull-to-refresh works on an empty list and retry reuses page one',
+    (tester) async {
+      var requests = 0;
+      await tester.pumpWidget(
+        _testApp(
+          signIn: (_) async => 'test-only',
+          listAssignments: (_, page) async {
+            expect(page, 0);
+            requests++;
+            if (requests == 2) throw const AssignmentRequestFailed(503);
+            return (
+              rows: requests == 1 ? <Assignment>[] : [_assignment()],
+              hasMore: false,
+            );
+          },
+        ),
+      );
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.text('No trips are assigned to you.'), findsOneWidget);
+
+      await tester.drag(
+        find.text('No trips are assigned to you.'),
+        const Offset(0, 350),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Could not load assigned trips.'), findsOneWidget);
+      expect(requests, 2);
+
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.text('R1'), findsOneWidget);
+      expect(requests, 3);
+    },
+  );
 
   testWidgets('an expired session clears assignments and restarts paging', (
     tester,
@@ -282,6 +377,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final assignment = _assignment();
     await tester.pumpWidget(
       _testApp(
@@ -352,6 +449,7 @@ AssignmentDetails _details(Assignment assignment, {Trip? trip}) => (
 );
 
 BusManagementApp _testApp({
+  AppPreferences preferences = const AppPreferences(),
   required Future<String> Function(String) signIn,
   required Future<AssignmentPage> Function(String, int) listAssignments,
   Future<AssignmentDetails> Function(String, int)? assignmentDetails,
@@ -359,9 +457,11 @@ BusManagementApp _testApp({
   Future<Trip> Function(String, int)? readTrip,
   Future<Trip> Function(String, int)? completeTrip,
 }) => BusManagementApp(
-  initialPreferences: const AppPreferences(),
+  initialPreferences: preferences,
   savePreferences: (_) async {},
   signIn: signIn,
+  publishLocation: (_, _, _) async =>
+      throw StateError('Unexpected location upload'),
   listAssignments: listAssignments,
   assignmentDetails:
       assignmentDetails ??

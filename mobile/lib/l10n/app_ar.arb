@@ -1,6 +1,7 @@
 {
   "title": "نظام إدارة الحافلات",
   "assignments": "الرحلات المعيّنة",
+  "refreshAssignments": "تحديث الرحلات المعيّنة",
   "signIn": "تسجيل الدخول",
   "signOut": "تسجيل الخروج",
   "signInFailed": "تعذّر تسجيل الدخول. حاول مرة أخرى.",
@@ -33,5 +34,24 @@
   "appearanceSystem": "النظام",
   "appearanceLight": "فاتح",
   "appearanceDark": "داكن",
-  "preferencesSaveFailed": "تعذّر حفظ التفضيل. حاول مرة أخرى."
+  "preferencesSaveFailed": "تعذّر حفظ التفضيل. حاول مرة أخرى.",
+  "locationSharing": "الموقع المباشر",
+  "shareLocation": "مشاركة الموقع",
+  "stopSharing": "إيقاف المشاركة",
+  "sharingOff": "شارك موقعك مع الركاب ما دامت شاشة الرحلة مفتوحة.",
+  "sharingPaused": "توقفت المشاركة مؤقتًا عند مغادرة التطبيق. اختر مشاركة الموقع لاستئنافها.",
+  "sharingRequesting": "في انتظار إذن الموقع…",
+  "sharingWaiting": "في انتظار موقع دقيق…",
+  "sharingActive": "تتم مشاركة الموقع مع الركاب.",
+  "sharingStale": "لا يوجد موقع حديث. في انتظار موقع جديد…",
+  "sharingOffline": "تعذّر الوصول إلى الخادم. في انتظار موقع حديث لإرساله…",
+  "sharingDenied": "يلزم إذن الموقع لمشاركة موقعك.",
+  "sharingDeniedForever": "اسمح بالوصول إلى الموقع في إعدادات تطبيق أندرويد ثم حاول مرة أخرى.",
+  "sharingServiceOff": "فعّل الموقع في إعدادات أندرويد ثم حاول مرة أخرى.",
+  "sharingUnavailable": "الموقع غير متاح مؤقتًا. حاول مرة أخرى.",
+  "sharingTripUnavailable": "لم تعد هذه الرحلة تقبل تحديثات الموقع. أعد تحميل الرحلة للتحقق من حالتها.",
+  "tripLoadErrorTitle": "تعذّر تحميل تفاصيل الرحلة",
+  "tripActionErrorTitle": "تعذّر تحديث الرحلة",
+  "noScheduledStops": "لا توجد محطات مجدولة لهذه الرحلة.",
+  "lastLocationSent": "أُرسل آخر موقع في {time}"
 }

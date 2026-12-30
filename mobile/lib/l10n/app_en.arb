@@ -1,6 +1,7 @@
 {
   "title": "Bus Management System",
   "assignments": "Assigned trips",
+  "refreshAssignments": "Refresh assigned trips",
   "signIn": "Sign in",
   "signOut": "Sign out",
   "signInFailed": "Could not sign in. Try again.",
@@ -40,5 +41,31 @@
   "appearanceSystem": "System",
   "appearanceLight": "Light",
   "appearanceDark": "Dark",
-  "preferencesSaveFailed": "Could not save your preference. Try again."
+  "preferencesSaveFailed": "Could not save your preference. Try again.",
+  "locationSharing": "Live location",
+  "shareLocation": "Share location",
+  "stopSharing": "Stop sharing",
+  "sharingOff": "Share your location with passengers while this trip screen is open.",
+  "sharingPaused": "Sharing paused when you left the app. Choose Share location to restart.",
+  "sharingRequesting": "Waiting for location permission…",
+  "sharingWaiting": "Waiting for an accurate location…",
+  "sharingActive": "Sharing location with passengers.",
+  "sharingStale": "No recent location. Waiting for a fresh fix…",
+  "sharingOffline": "Could not reach the server. Waiting to send a fresh location…",
+  "sharingDenied": "Location permission is needed to share your position.",
+  "sharingDeniedForever": "Allow location access in Android app settings, then try again.",
+  "sharingServiceOff": "Turn on location in Android settings, then try again.",
+  "sharingUnavailable": "Location is temporarily unavailable. Try again.",
+  "sharingTripUnavailable": "This trip no longer accepts locations. Reload the trip to check its status.",
+  "tripLoadErrorTitle": "Couldn’t load trip details",
+  "tripActionErrorTitle": "Couldn’t update the trip",
+  "noScheduledStops": "No stops are scheduled for this trip.",
+  "lastLocationSent": "Last position sent at {time}",
+  "@lastLocationSent": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }
