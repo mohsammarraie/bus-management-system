@@ -1,6 +1,6 @@
 # Bus Management System mobile client
 
-Android driver companion. Drivers sign in with Keycloak, open an assignment and start, resume or complete its trip. AppAuth opens the system browser and returns through `io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect`. Access tokens stay in memory. An expired token returns the user to sign-in. Signing out clears the app session and the next sign-in prompts for credentials.
+Flutter driver companion for Android and iOS. Drivers sign in with Keycloak, open an assignment and start, resume or complete its trip. AppAuth opens the system browser and returns through `io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect`. Access tokens stay in memory. An expired token returns the user to sign-in. Signing out clears the app session and the next sign-in prompts for credentials.
 
 Preferences are available from the gear button before and after sign-in. Choose English, German, Arabic (RTL) or Device language, and Light, Dark or System appearance. Both choices are saved on the device and apply across sign-in and app restarts. The selected language is sent to Keycloak at sign-in. The browser manages its own appearance.
 
@@ -36,7 +36,18 @@ flutter pub get --enforce-lockfile
 flutter run
 ```
 
-Sign in with `demo-driver` and the local demo password. Open the seeded assignment and check its ordered stops. Start the trip, go back to the assignments, reopen it to resume, and complete it. Try `demo-passenger` and confirm driver access is denied. If using another loopback gateway port, reverse that port and pass `--dart-define=BMS_ORIGIN=http://localhost:<port>`. Set `BMS_ORIGIN` to an HTTPS origin for release builds. Cleartext is limited to Android debug builds on localhost.
+Sign in with `demo-driver` and the local demo password. Open the seeded assignment and check its ordered stops. Start the trip, go back to the assignments, reopen it to resume, and complete it. Try `demo-passenger` and confirm driver access is denied. If using another loopback gateway port, reverse that port and pass `--dart-define=BMS_ORIGIN=http://localhost:<port>`. Set `BMS_ORIGIN` to an HTTPS origin for release builds. On Android, cleartext is limited to debug builds on localhost.
+
+## iOS simulator build
+
+Use Flutter 3.50.4 and Xcode with an iOS Simulator runtime. Select full Xcode as the active developer directory so Dart native build hooks can find the simulator SDK. From `mobile/`:
+
+```sh
+flutter pub get --enforce-lockfile
+flutter build ios --simulator --debug --no-pub
+```
+
+The build outputs `build/ios/iphonesimulator/Runner.app`. To launch it through Flutter, boot an iOS simulator and pass its device ID from `flutter devices` to `flutter run -d <simulator-id>`. The iOS runner registers the same Keycloak callback as Android. Physical-device builds require Xcode signing and an HTTPS `BMS_ORIGIN` for release builds.
 
 ## API boundary
 
