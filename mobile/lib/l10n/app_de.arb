@@ -70,5 +70,8 @@
   "busLocationUnavailable": "Diese Fahrt ist nicht mehr verfügbar.",
   "lastBusPosition": "Letzte Position um {time} erfasst",
   "busPositionMap": "Karte mit der Busposition",
-  "centerBusOnMap": "Auf Bus zentrieren"
+  "centerBusOnMap": "Auf Bus zentrieren",
+  "assignmentReady": "Startbereit",
+  "assignmentUpcoming": "Bevorstehend",
+  "assignmentMissed": "Verpasst"
 }

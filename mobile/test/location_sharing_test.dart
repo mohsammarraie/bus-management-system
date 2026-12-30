@@ -160,7 +160,13 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: AssignmentDetailScreen(
             loadDetails: () async => (
-              assignment: (id: 1, route: 'R1', bus: 'DEMO', serviceDate: _now),
+              assignment: (
+                id: 1,
+                route: 'R1',
+                bus: 'DEMO',
+                serviceDate: _now,
+                status: null,
+              ),
               trip: (id: 2, status: TripStatus.inProgress),
               timeZone: 'Europe/Berlin',
               stops: <ScheduledStop>[],

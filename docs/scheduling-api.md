@@ -50,10 +50,12 @@ A bus cannot be booked into overlapping or touching intervals, including across 
 | DRIVER | `PUT /api/v1/driver/profile` | Registers the signed-in account using its Keycloak subject. Repeat to refresh the display username. |
 | ADMIN | `GET /api/v1/drivers` | Paged directory of registered drivers |
 | ADMIN | `PUT /api/v1/schedule-assignments/{id}/driver` | Assign or clear using `{"driverId": 2, "version": 0}`. Send an explicit `null` driver ID to clear. |
-| DRIVER | `GET /api/v1/driver/assignments` and `GET .../{id}` | Own bookings, with optional `serviceDate` filter on the list. Detail adds earliest start and ordered timetable stops. |
+| DRIVER | `GET /api/v1/driver/assignments` and `GET .../{id}` | Own bookings, with an optional `serviceDate` filter and `assignmentStatus` on list rows. Detail adds earliest start and ordered timetable stops. |
 | DRIVER | `POST /api/v1/driver/assignments/{id}/trips` | Start or retrieve the booking's existing trip |
 | DRIVER | `GET /api/v1/driver/trips` and `GET .../{id}` | Own trips. Use `?status=IN_PROGRESS` to resume an ongoing trip across service dates. |
 | DRIVER | `POST /api/v1/driver/trips/{id}/complete` or `POST /api/v1/driver/trips/{id}/cancel` | End the active trip and return its final state |
+
+Driver bookings are ranked before pagination: in progress, ready to start, upcoming, completed or missed, then cancelled. Ready and upcoming use earliest departure first. Past bookings use latest scheduled departure first. An unstarted booking is ready from 30 minutes before departure until the scheduled end, when it becomes missed. Starting still checks driver ownership, service availability, and conflicts. The admin booking list keeps its chronological order.
 
 Starts open 30 minutes before departure and close at planned arrival, using the dated booking's UTC instants. The schedule, route and bus must be active at start. Each booking has one trip. Each bus and driver can have one trip in progress at a time. Once a trip exists, its booking and driver are fixed. Repeating the same action returns the existing result. A conflicting end action returns `TRIP_STATE_CONFLICT`.
 

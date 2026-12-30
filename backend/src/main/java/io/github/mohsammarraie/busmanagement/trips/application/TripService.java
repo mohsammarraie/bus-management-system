@@ -50,11 +50,13 @@ public class TripService {
         return trips.drivers(page, size);
     }
 
-    public Page<Assignment> assignments(LocalDate date, int page, int size) {
+    public Page<DriverAssignmentRow> assignments(LocalDate date, int page, int size) {
         if (date != null && (date.getYear() < 2000 || date.getYear() > 9999)) {
             throw new SchedulingException(SERVICE_DATE_INVALID);
         }
-        return currentDriver().map(driver -> scheduling.assignments(date, null, driver.id(), page, size))
+        Instant now = now();
+        return currentDriver().map(driver ->
+                        scheduling.driverAssignments(date, driver.id(), now, now.plus(EARLY_START), page, size))
                 .orElseGet(() -> Page.of(List.of(), page, size, 0));
     }
 

@@ -91,5 +91,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "assignmentReady": "Ready to start",
+  "assignmentUpcoming": "Upcoming",
+  "assignmentMissed": "Missed"
 }

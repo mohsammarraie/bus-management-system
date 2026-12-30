@@ -11,7 +11,7 @@ Preferences are available from the gear button before and after sign-in. Choose 
 - `lib/preferences/` holds local language and appearance settings and their screen.
 - `lib/passenger/` lists active trips and polls for the selected trip’s latest position while its map is open. The driver and passenger lists share their paging controls.
 - `lib/auth/` handles Keycloak sign-in and its loading, cancellation and retry states.
-- `lib/driver/` handles assignments, trip details and lifecycle actions. The list and details share the route, bus and service date widget.
+- `lib/driver/` handles assignments, trip details and lifecycle actions. Assigned trips show a status and put the active trip first. **Resume trip** opens its controls, and returning refreshes the list.
 - `lib/driver/tracking/` handles location permission, captures fixes and manages sharing while the trip screen is visible.
 
 ## Local Android demo
@@ -25,6 +25,10 @@ docker compose up --build -d --wait --wait-timeout 240
 sh scripts/seed-demo-routing.sh
 python3 scripts/seed-demo-trip.py
 ```
+
+After changing Spring Boot code, rebuild the backend used by the emulator with
+`docker compose up --build -d --no-deps --wait backend`. Then refresh **Assigned trips** in the app.
+Flutter hot reload rebuilds the mobile app only.
 
 A fresh realm imports the mobile client. Existing realms skip startup import. For an existing realm, import the `bus-management-mobile` client object from `infra/keycloak/bus-management-realm.json` in the Keycloak admin console. In its dedicated client scope, use **Scope → Assign role** to assign the existing `bus-management` client roles DRIVER and PASSENGER to the scope. Keep **Full scope allowed** off. These settings limit which existing role claims the mobile client can receive. Preserve the existing realm, browser client and users.
 

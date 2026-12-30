@@ -2,7 +2,34 @@ import '../api/mobile_api.dart';
 
 import 'tracking/driver_location.dart';
 
-typedef Assignment = ({int id, String route, String bus, DateTime serviceDate});
+typedef Assignment = ({
+  int id,
+  String route,
+  String bus,
+  DateTime serviceDate,
+  AssignmentStatus? status,
+});
+
+enum AssignmentStatus {
+  inProgress,
+  readyToStart,
+  upcoming,
+  completed,
+  missed,
+  cancelled;
+
+  static AssignmentStatus? parse(Object? value) => switch (value) {
+    'IN_PROGRESS' => inProgress,
+    'READY_TO_START' => readyToStart,
+    'UPCOMING' => upcoming,
+    'COMPLETED' => completed,
+    'MISSED' => missed,
+    'CANCELLED' => cancelled,
+    null => null,
+    _ => throw const FormatException('Unknown assignment status.'),
+  };
+}
+
 typedef AssignmentPage = ({List<Assignment> rows, bool hasMore});
 
 enum TripStatus {
@@ -103,6 +130,9 @@ class AssignmentsApi {
     route: row['routeCode'] as String,
     bus: row['registrationNumber'] as String,
     serviceDate: DateTime.parse(row['serviceDate'] as String),
+    status: AssignmentStatus.parse(
+      row['assignmentStatus'] ?? row['tripStatus'],
+    ),
   );
 
   Trip _trip(Map<String, dynamic> row) =>

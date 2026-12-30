@@ -158,7 +158,7 @@ def verify_auth(base, password, registered=None):
     return value
 
 
-def verify_mobile_trips(base, password, booking_id):
+def verify_mobile_trips(base, password, booking_id, older_booking_id):
     client_id = 'bus-management-mobile'
     redirect = 'io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect'
     oidc = '/identity/realms/bus-management/protocol/openid-connect'
@@ -224,6 +224,15 @@ def verify_mobile_trips(base, password, booking_id):
 
     started = call(start_path, driver['access_token'], method='POST')
     assert started['status'] == 'IN_PROGRESS'
+    driver_first_page = call('/api/v1/driver/assignments?size=1', driver['access_token'])
+    driver_second_page = call('/api/v1/driver/assignments?page=1&size=1', driver['access_token'])
+    assert driver_first_page['totalElements'] == 2
+    first = driver_first_page['content'][0]
+    second = driver_second_page['content'][0]
+    assert (first['id'], first.get('assignmentStatus')) == (booking_id, 'IN_PROGRESS'), (
+        'The in-progress assignment must be first, even with an older booking')
+    assert (second['id'], second.get('assignmentStatus')) == (older_booking_id, 'MISSED')
+    print('PASS: mobile driver assignments rank the active trip before pagination')
     active = call(active_trips_path + '?page=0&size=1', passenger['access_token'])
     assert active['totalElements'] == 1 and active['content'][0]['id'] == started['id']
     assert {'routeCode', 'registrationNumber', 'destination'} <= active['content'][0].keys()

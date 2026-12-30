@@ -17,6 +17,8 @@ class PagedTripsScreen<T> extends StatefulWidget {
     required this.onSignOut,
     required this.onOpenPreferences,
     required this.buildTrip,
+    required this.onOpenTrip,
+    this.refreshAfterOpen = false,
   });
 
   final String title;
@@ -27,7 +29,9 @@ class PagedTripsScreen<T> extends StatefulWidget {
   final Future<TripPage<T>> Function(int) loadPage;
   final VoidCallback onSignOut;
   final void Function(BuildContext) onOpenPreferences;
-  final Widget Function(BuildContext, T, bool busy) buildTrip;
+  final Widget Function(BuildContext, T, VoidCallback? open) buildTrip;
+  final Future<void> Function(BuildContext, T) onOpenTrip;
+  final bool refreshAfterOpen;
 
   @override
   State<PagedTripsScreen<T>> createState() => _PagedTripsScreenState<T>();
@@ -50,6 +54,11 @@ class _PagedTripsScreenState<T> extends State<PagedTripsScreen<T>> {
   }
 
   Future<void> _refresh() => _load(0);
+
+  Future<void> _openTrip(T row) async {
+    await widget.onOpenTrip(context, row);
+    if (mounted && widget.refreshAfterOpen) await _refresh();
+  }
 
   Future<void> _load(int pageIndex) async {
     if (_busy) return;
@@ -136,7 +145,12 @@ class _PagedTripsScreenState<T> extends State<PagedTripsScreen<T>> {
                   foreground: colors.onErrorContainer,
                 ),
               ),
-            for (final row in _rows) widget.buildTrip(context, row, _busy),
+            for (final row in _rows)
+              widget.buildTrip(
+                context,
+                row,
+                _busy ? null : () => _openTrip(row),
+              ),
             if (!_busy && _problem == null && _rows.isEmpty)
               _ListNotice(
                 icon: Icons.event_available_outlined,
