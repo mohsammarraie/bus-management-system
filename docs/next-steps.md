@@ -21,11 +21,10 @@
 
 The local portfolio review is complete. AWS redeployment and the real-phone HTTPS tracking check are deferred.
 
-[Flutter mobile sign-in, assignments and trip controls](../mobile/README.md) are implemented. Verify the browser callback and trip lifecycle on Android. Add unit and widget coverage with each feature and run it in Mobile CI.
+[Flutter mobile sign-in, trip controls and local preferences](../mobile/README.md) are implemented. Verify the browser callback and trip lifecycle on Android. Add unit and widget coverage with each feature and run it in Mobile CI.
 
-1. Flutter preferences before sign-in. Center the sign-in button, save the English, German or Arabic selection with RTL support, and add saved Light / Dark / System appearance.
-2. Flutter foreground location sharing and a passenger browser check. Decide how to handle session expiry during an active trip.
-3. Optional Flutter passenger trip list and map, using the same account flow. The passenger feature does not need device location permission.
+1. Flutter foreground location sharing and a passenger browser check. Decide how to handle session expiry during an active trip.
+2. Optional Flutter passenger trip list and map, using the same account flow. The passenger feature does not need device location permission.
 
 Restore the ECR repositories before a future AWS publication. Add bounded monitoring and rehearse backup/restore before retaining a public demo. See [capacity and cost assumptions](deployment-learning-plan.md).
 

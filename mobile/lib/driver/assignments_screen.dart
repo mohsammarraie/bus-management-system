@@ -8,11 +8,13 @@ class AssignmentsScreen extends StatefulWidget {
     super.key,
     required this.loadPage,
     required this.onSignOut,
+    required this.onOpenPreferences,
     required this.onOpenAssignment,
   });
 
   final Future<AssignmentPage> Function(int) loadPage;
   final VoidCallback onSignOut;
+  final void Function(BuildContext) onOpenPreferences;
   final void Function(BuildContext, int) onOpenAssignment;
 
   @override
@@ -77,6 +79,11 @@ class _AssignmentsScreenState extends State<AssignmentsScreen> {
       appBar: AppBar(
         title: Text(labels.assignments),
         actions: [
+          IconButton(
+            tooltip: labels.preferences,
+            onPressed: () => widget.onOpenPreferences(context),
+            icon: const Icon(Icons.settings),
+          ),
           IconButton(
             tooltip: labels.signOut,
             onPressed: _busy ? null : widget.onSignOut,

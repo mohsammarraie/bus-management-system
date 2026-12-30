@@ -2,12 +2,13 @@
 
 Android driver companion. Drivers sign in with Keycloak, open an assignment and start, resume or complete its trip. AppAuth opens the system browser and returns through `io.github.mohsammarraie.busmanagement.mobile:/oauth2redirect`. Access tokens stay in memory. An expired token returns the user to sign-in. Signing out clears the app session and the next sign-in prompts for credentials.
 
-The app selects English, German or Arabic from the device locale.
+Preferences are available from the gear button before and after sign-in. Choose English, German, Arabic (RTL) or Device language, and Light, Dark or System appearance. Both choices are saved on the device and apply across sign-in and app restarts. The selected language is sent to Keycloak at sign-in. The browser manages its own appearance.
 
 ## App structure
 
 - `lib/main.dart` creates the authentication and API clients and starts the app.
 - `lib/app.dart` owns the in-memory session, theme and localization. It switches between sign-in and the driver screen.
+- `lib/preferences/` holds local language and appearance settings and their screen.
 - `lib/auth/` handles Keycloak sign-in and its loading, cancellation and retry states.
 - `lib/driver/` handles the assignments API and screen. The screen owns pagination and errors. A 401 clears the app session and returns to sign-in. Future trip screens can share that session, and a passenger feature can reuse the sign-in screen.
 
